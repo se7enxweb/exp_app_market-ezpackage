@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The exp_app_market unit tests: money, the split (fees, commission, tax, holdback), tax rules, pricing and promotions,
+  signed URLs, the providers' requests, answers and webhook signatures (Stripe, PayPal, TRON) with a recorded
+  transport, the seller score, refund windows, payouts, the schema and the styling rules. No database, no network.
+  Run (from extension/exp_app_market): php ../../vendor/bin/phpunit   or any PHPUnit 10+: phpunit -c phpunit.xml.dist
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         bootstrap="tests/bootstrap.php"
+         colors="false"
+         cacheDirectory="tests/.phpunit.cache"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory suffix="Test.php">tests/unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

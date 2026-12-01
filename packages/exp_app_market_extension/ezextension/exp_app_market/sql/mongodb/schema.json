@@ -1,0 +1,408 @@
+{
+    "database": "exp_app_market",
+    "comment": "exp_app_market on MongoDB: the collections and indexes the kernel's MongoDB schema handler (expMongoSchema) creates from share/db_schema.dba; ./console ext:exp_app_market:install-schema does it in a running installation.",
+    "collections": [
+        {
+            "name": "expmkt_seller",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_seller_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "store": 1,
+                        "user_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_seller_expmkt_seller_user",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "store": 1,
+                        "state": 1
+                    },
+                    "options": {
+                        "name": "expmkt_seller_expmkt_seller_state"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_app",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_app_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "store": 1,
+                        "package_name": 1
+                    },
+                    "options": {
+                        "name": "expmkt_app_expmkt_app_pkg",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "store": 1,
+                        "slug": 1
+                    },
+                    "options": {
+                        "name": "expmkt_app_expmkt_app_slug"
+                    }
+                },
+                {
+                    "keys": {
+                        "seller_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_app_expmkt_app_seller"
+                    }
+                },
+                {
+                    "keys": {
+                        "store": 1,
+                        "state": 1
+                    },
+                    "options": {
+                        "name": "expmkt_app_expmkt_app_state"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_purchase",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_purchase_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "provider": 1,
+                        "provider_ref": 1
+                    },
+                    "options": {
+                        "name": "expmkt_purchase_expmkt_purchase_ref"
+                    }
+                },
+                {
+                    "keys": {
+                        "buyer_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_purchase_expmkt_purchase_buyer"
+                    }
+                },
+                {
+                    "keys": {
+                        "seller_id": 1,
+                        "paid": 1
+                    },
+                    "options": {
+                        "name": "expmkt_purchase_expmkt_purchase_seller"
+                    }
+                },
+                {
+                    "keys": {
+                        "app_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_purchase_expmkt_purchase_app"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_license",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_license_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "buyer_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_license_expmkt_license_buyer"
+                    }
+                },
+                {
+                    "keys": {
+                        "app_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_license_expmkt_license_app"
+                    }
+                },
+                {
+                    "keys": {
+                        "state": 1,
+                        "period_end": 1
+                    },
+                    "options": {
+                        "name": "expmkt_license_expmkt_license_period"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_refund",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_refund_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "state": 1,
+                        "seller_due": 1
+                    },
+                    "options": {
+                        "name": "expmkt_refund_expmkt_refund_due"
+                    }
+                },
+                {
+                    "keys": {
+                        "purchase_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_refund_expmkt_refund_purchase"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_payout",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_payout_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "seller_id": 1,
+                        "period_key": 1,
+                        "currency": 1
+                    },
+                    "options": {
+                        "name": "expmkt_payout_expmkt_payout_period",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "state": 1,
+                        "held_until": 1
+                    },
+                    "options": {
+                        "name": "expmkt_payout_expmkt_payout_state"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_review",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_review_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "app_id": 1,
+                        "user_id": 1,
+                        "kind": 1
+                    },
+                    "options": {
+                        "name": "expmkt_review_expmkt_review_user",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "app_id": 1,
+                        "kind": 1,
+                        "state": 1
+                    },
+                    "options": {
+                        "name": "expmkt_review_expmkt_review_app"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_invoice",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_invoice_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "store": 1,
+                        "invoice_no": 1
+                    },
+                    "options": {
+                        "name": "expmkt_invoice_expmkt_invoice_no",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "buyer_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_invoice_expmkt_invoice_buyer"
+                    }
+                },
+                {
+                    "keys": {
+                        "seller_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_invoice_expmkt_invoice_seller"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_strike",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_strike_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "seller_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_strike_expmkt_strike_seller"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_stat",
+            "indexes": [
+                {
+                    "keys": {
+                        "app_id": 1,
+                        "day_key": 1
+                    },
+                    "options": {
+                        "name": "expmkt_stat_primary",
+                        "unique": true
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_mail",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_mail_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "state": 1,
+                        "created": 1
+                    },
+                    "options": {
+                        "name": "expmkt_mail_expmkt_mail_state"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "expmkt_event",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_event_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "type": 1,
+                        "created": 1
+                    },
+                    "options": {
+                        "name": "expmkt_event_expmkt_event_type"
+                    }
+                },
+                {
+                    "keys": {
+                        "ref_id": 1,
+                        "type": 1
+                    },
+                    "options": {
+                        "name": "expmkt_event_expmkt_event_ref"
+                    }
+                }
+            ]
+        }
+    ]
+}

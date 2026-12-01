@@ -1,0 +1,12 @@
+# The App Market's daily run for one installation (the instance is the installation's root, escaped with
+# systemd-escape --path): renewal reminders, lapsed subscriptions, refunds past the seller's days, partner checks,
+# security deadlines, crypto payments. Install: copy to /etc/systemd/system, then
+#   systemctl enable --now exp-appmarket-daily@$(systemd-escape --path /var/www/vhosts/<site>/doc/<host>).timer
+[Unit]
+Description=App Market daily run for %I
+
+[Service]
+Type=oneshot
+WorkingDirectory=%I
+ExecStart=/usr/bin/env php bin/php/console ext:exp_app_market:daily
+Nice=10

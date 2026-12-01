@@ -1,0 +1,10 @@
+[Unit]
+Description=App Market daily run for %I
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=900
+Persistent=true
+
+[Install]
+WantedBy=timers.target

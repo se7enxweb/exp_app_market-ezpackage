@@ -1,0 +1,33 @@
+/*
+ * exp_app_market (the App Market tab of a store site's administration): what the shared components (components.css:
+ * .a4-page, .a4-pagehead, .a4-tabs, .a4-card, .a4-facts, .a4-table, .a4-badge, .a4-btn, .a4-notice, .a4-empty,
+ * .a4-form, .a4-input) cannot do on their own: a compact inline form in a table cell, the tab row's spacing, muted text.
+ *
+ * Loaded by design.ini [StylesheetSettings] BackendCSSFileList (the ezjscore packer bundles it).
+ * Rules (doc/bc/6.0/admin4-styling.md): .a4-appmarket-* class names only; colours, radius, spacing and fonts only from
+ * the --a4-* tokens (each has its dark value in components.css); no token of its own.
+ */
+
+.a4-appmarket-tabs {
+  margin: 0 0 var(--a4-space-4);
+}
+
+.a4-appmarket-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--a4-space-2);
+}
+
+.a4-appmarket-muted {
+  color: var(--a4-muted);
+  font-size: var(--a4-text-s);
+}
+
+.a4-appmarket-table td {
+  vertical-align: top;
+}
+
+.a4-appmarket .a4-card + .a4-card {
+  margin-top: var(--a4-space-4);
+}

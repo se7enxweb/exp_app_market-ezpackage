@@ -1,0 +1,32 @@
+{
+    "name": "se7enxweb/exp_app_market",
+    "description": "The App Market of Exponential: paid apps on the store sites. One-time, subscription, free with paid support and tiered pricing; Stripe, PayPal and crypto on TRON; invoices in the seller's name; licenses bound to the buyer's account with licensed Composer installs; warranty, money-back and guarantees; refunds, payouts with holdback, partner levels, seller score, verified-buyer reviews.",
+    "type": "ezpublish-legacy-extension",
+    "keywords": [ "exponential", "exponential-legacy", "extension", "app store", "marketplace", "paid apps", "licenses", "stripe", "paypal", "tron", "payouts" ],
+    "homepage": "https://github.com/se7enxweb/exp_app_market",
+    "support": {
+        "issues": "https://github.com/se7enxweb/exp_app_market/issues",
+        "source": "https://github.com/se7enxweb/exp_app_market"
+    },
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        { "name": "7x", "email": "info@se7enx.com", "homepage": "https://se7enx.com", "role": "Author" }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-sodium": "*",
+        "se7enxweb/exponential-legacy-installer": "*"
+    },
+    "suggest": {
+        "se7enxweb/exp_package_registry": "The registry whose license keys the market issues (same installation, or remote with [Registry] Issuer=remote)",
+        "se7enxweb/expqueue": "Sends the store's mail with retries ([Mail] Transport=expqueue, the default)",
+        "se7enxweb/ticketsystem": "Support queues, refund tickets and the review queue of the store",
+        "se7enxweb/exp_app_store": "The App Store of every site: buying from a site's admin claims the key and installs the app"
+    },
+    "extra": {
+        "ezpublish-legacy-extension-name": "exp_app_market",
+        "installer-name": "exp_app_market"
+    }
+}

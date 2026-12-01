@@ -1,0 +1,114 @@
+/*
+ * exp_app_market: the store's public pages (app page, checkout, account, invoice, seller dashboard). Classes .expmkt-*;
+ * every colour, radius and space is a token below, with its dark value. Loaded by design.ini [StylesheetSettings]
+ * CSSFileList (the ezjscore packer bundles it); no template carries inline CSS.
+ */
+
+:root {
+  --expmkt-ink: #1d2433;
+  --expmkt-muted: #5b6475;
+  --expmkt-bg: #ffffff;
+  --expmkt-card: #f7f8fa;
+  --expmkt-line: #d9dde5;
+  --expmkt-accent: #2f5bd3;
+  --expmkt-on-accent: #ffffff;
+  --expmkt-ok: #1c6b3a;
+  --expmkt-ok-bg: #e5f4ea;
+  --expmkt-warn: #7a4b00;
+  --expmkt-warn-bg: #fff3d6;
+  --expmkt-bad: #9b1c1c;
+  --expmkt-bad-bg: #fde8e8;
+  --expmkt-info: #1e4d8f;
+  --expmkt-info-bg: #e6effb;
+  --expmkt-radius: 8px;
+  --expmkt-space-1: 4px;
+  --expmkt-space-2: 8px;
+  --expmkt-space-3: 12px;
+  --expmkt-space-4: 16px;
+  --expmkt-space-5: 24px;
+  --expmkt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --expmkt-ink: #e6e9ef;
+    --expmkt-muted: #a3abba;
+    --expmkt-bg: #12151b;
+    --expmkt-card: #1b2029;
+    --expmkt-line: #313847;
+    --expmkt-accent: #7ea2ff;
+    --expmkt-on-accent: #0b1020;
+    --expmkt-ok: #8fd9a8;
+    --expmkt-ok-bg: #16301f;
+    --expmkt-warn: #f5c77a;
+    --expmkt-warn-bg: #33270f;
+    --expmkt-bad: #f5a3a3;
+    --expmkt-bad-bg: #3a1717;
+    --expmkt-info: #9cc0f5;
+    --expmkt-info-bg: #15263d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --expmkt-ink: #e6e9ef;
+  --expmkt-muted: #a3abba;
+  --expmkt-bg: #12151b;
+  --expmkt-card: #1b2029;
+  --expmkt-line: #313847;
+  --expmkt-accent: #7ea2ff;
+  --expmkt-on-accent: #0b1020;
+  --expmkt-ok: #8fd9a8;
+  --expmkt-ok-bg: #16301f;
+  --expmkt-warn: #f5c77a;
+  --expmkt-warn-bg: #33270f;
+  --expmkt-bad: #f5a3a3;
+  --expmkt-bad-bg: #3a1717;
+  --expmkt-info: #9cc0f5;
+  --expmkt-info-bg: #15263d;
+}
+
+.expmkt { color: var(--expmkt-ink); background: var(--expmkt-bg); padding: var(--expmkt-space-4); max-width: 1100px; margin: 0 auto; }
+.expmkt-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--expmkt-space-3); padding-bottom: var(--expmkt-space-3); border-bottom: 1px solid var(--expmkt-line); }
+.expmkt-brand { font-weight: 700; color: var(--expmkt-ink); text-decoration: none; }
+.expmkt-nav, .expmkt-tabs { display: flex; flex-wrap: wrap; gap: var(--expmkt-space-3); }
+.expmkt-nav a, .expmkt-tabs a { color: var(--expmkt-accent); }
+.expmkt-tabs { margin: var(--expmkt-space-3) 0; }
+.expmkt-tabs a[aria-current="page"] { font-weight: 700; color: var(--expmkt-ink); }
+.expmkt-main { padding-top: var(--expmkt-space-4); }
+.expmkt-h1 { font-size: 1.6rem; margin: 0 0 var(--expmkt-space-2); }
+.expmkt-h2 { font-size: 1.2rem; margin: 0 0 var(--expmkt-space-3); }
+.expmkt-h3 { font-size: 1rem; margin: var(--expmkt-space-3) 0 var(--expmkt-space-2); }
+.expmkt-muted { color: var(--expmkt-muted); }
+.expmkt-card { background: var(--expmkt-card); border: 1px solid var(--expmkt-line); border-radius: var(--expmkt-radius); padding: var(--expmkt-space-4); margin: 0 0 var(--expmkt-space-4); }
+.expmkt-apphead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--expmkt-space-4); margin-bottom: var(--expmkt-space-4); }
+.expmkt-buybox { display: flex; flex-direction: column; gap: var(--expmkt-space-2); min-width: 220px; }
+.expmkt-price { font-size: 1.4rem; font-weight: 700; margin: 0; }
+.expmkt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--expmkt-space-3); margin: 0 0 var(--expmkt-space-3); }
+.expmkt-facts dt { color: var(--expmkt-muted); font-size: 0.85rem; }
+.expmkt-facts dd { margin: var(--expmkt-space-1) 0 0; overflow-wrap: anywhere; }
+.expmkt-list { margin: 0 0 var(--expmkt-space-3); padding-inline-start: var(--expmkt-space-5); }
+.expmkt-table { width: 100%; border-collapse: collapse; margin: var(--expmkt-space-3) 0; display: block; overflow-x: auto; }
+.expmkt-table th, .expmkt-table td { text-align: start; padding: var(--expmkt-space-2); border-bottom: 1px solid var(--expmkt-line); vertical-align: top; }
+.expmkt-num { text-align: end; white-space: nowrap; }
+.expmkt-btn { display: inline-block; padding: var(--expmkt-space-2) var(--expmkt-space-4); border: 1px solid var(--expmkt-accent); border-radius: var(--expmkt-radius); background: transparent; color: var(--expmkt-accent); text-decoration: none; cursor: pointer; font: inherit; }
+.expmkt-btn.is-primary { background: var(--expmkt-accent); color: var(--expmkt-on-accent); }
+.expmkt-btn:focus-visible, .expmkt-form input:focus-visible, .expmkt-form select:focus-visible, .expmkt-form textarea:focus-visible { outline: 2px solid var(--expmkt-accent); outline-offset: 2px; }
+.expmkt-tag { display: inline-block; padding: 0 var(--expmkt-space-2); border-radius: var(--expmkt-radius); border: 1px solid var(--expmkt-line); font-size: 0.8rem; font-weight: 400; }
+.expmkt-tag.is-ok { background: var(--expmkt-ok-bg); color: var(--expmkt-ok); border-color: transparent; }
+.expmkt-tag.is-warn { background: var(--expmkt-warn-bg); color: var(--expmkt-warn); border-color: transparent; }
+.expmkt-notice { padding: var(--expmkt-space-3); border-radius: var(--expmkt-radius); margin: var(--expmkt-space-3) 0; border: 1px solid var(--expmkt-line); }
+.expmkt-notice.is-ok { background: var(--expmkt-ok-bg); color: var(--expmkt-ok); }
+.expmkt-notice.is-warn { background: var(--expmkt-warn-bg); color: var(--expmkt-warn); }
+.expmkt-notice.is-bad { background: var(--expmkt-bad-bg); color: var(--expmkt-bad); }
+.expmkt-notice.is-info { background: var(--expmkt-info-bg); color: var(--expmkt-info); }
+.expmkt-form { display: flex; flex-direction: column; gap: var(--expmkt-space-3); }
+.expmkt-form label { display: flex; flex-direction: column; gap: var(--expmkt-space-1); }
+.expmkt-form .expmkt-check, .expmkt-form fieldset label { flex-direction: row; align-items: center; gap: var(--expmkt-space-2); }
+.expmkt-form input, .expmkt-form select, .expmkt-form textarea, .expmkt-inline input, .expmkt-inline select { font: inherit; color: var(--expmkt-ink); background: var(--expmkt-bg); border: 1px solid var(--expmkt-line); border-radius: var(--expmkt-radius); padding: var(--expmkt-space-2); }
+.expmkt-form fieldset { border: 1px solid var(--expmkt-line); border-radius: var(--expmkt-radius); padding: var(--expmkt-space-3); }
+.expmkt-inline { display: flex; flex-wrap: wrap; gap: var(--expmkt-space-2); align-items: center; margin: var(--expmkt-space-2) 0; }
+.expmkt-pre { font-family: var(--expmkt-mono); background: var(--expmkt-bg); border: 1px solid var(--expmkt-line); border-radius: var(--expmkt-radius); padding: var(--expmkt-space-3); overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.expmkt-reviews { list-style: none; margin: 0; padding: 0; }
+.expmkt-review + .expmkt-review { border-top: 1px solid var(--expmkt-line); padding-top: var(--expmkt-space-3); }
+.expmkt-reply { margin: var(--expmkt-space-2) 0 0; padding-inline-start: var(--expmkt-space-3); border-inline-start: 3px solid var(--expmkt-line); color: var(--expmkt-muted); }
+@media print { .expmkt-top, .expmkt-nav, .expmkt-btn { display: none; } .expmkt-card { border: 0; } }
