@@ -48,7 +48,7 @@
   <file name="stylesheets" path="/design/standard" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="appmarket-front.css" path="/design/standard/stylesheets" md5sum="a8d104b15d00b315f1c58b2c33543e51"/>
   <file name="modules" path="/design/standard/stylesheets" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="appmarket.css" path="/design/standard/stylesheets/modules" md5sum="034043af9b84adbc1819ea5520165cbf"/>
+  <file name="appmarket.css" path="/design/standard/stylesheets/modules" md5sum="c059446c4a1012a927ac751d14ecfe5c"/>
   <file name="templates" path="/design/standard" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="market" path="/design/standard/templates" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="admin" path="/design/standard/templates/market" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>

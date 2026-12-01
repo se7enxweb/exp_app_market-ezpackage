@@ -31,3 +31,7 @@
 .a4-appmarket .a4-card + .a4-card {
   margin-top: var(--a4-space-4);
 }
+
+.a4-appmarket {
+  padding: var(--a4-space-5) var(--a4-space-4) 0;
+}
