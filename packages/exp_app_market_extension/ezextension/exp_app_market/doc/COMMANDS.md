@@ -9,10 +9,15 @@ a failure.
 | `daily` | reminders, lapses, refunds to the store, partner checks, security deadlines, crypto payments |
 | `payouts <YYYY-MM> [--pay]` | compute a month's payouts; pay the ready ones |
 | `seller <user id> [--legal-name= ...]` | set up or change a seller (staff) |
-| `app <vendor/name> --seller=<user id> [--price= ...] [--state=listed --reviewed=<version>]` | list an app (staff) |
+| `seller new [--legal-name= ...]` | a seller record that waits for its owner's account (user 0, one per store) |
+| `seller owner <seller id> <user id>` | hand a seller record to its owner's account (recorded) |
+| `seller commission <seller id> <percent>\|level [--note=]` | the seller's own commission, 0 to 100 %, before the level's rate; `level` removes it (recorded) |
+| `seller waive-partner <seller id> yes\|no [--note=]` | sell without a partner subscription (recorded) |
+| `app <vendor/name> --seller=<user id>\|--seller-id=<seller id> [--price= ...] [--description-file=] [--state=listed --reviewed=<version>]` | list an app (staff) |
+| `preview <vendor/name> --country=<XX> [--vat-id=] [--fee=]` | what a checkout would charge and how it would be divided, no payment (drafts too) |
 | `refund-sent <refund id> <transaction id>` | record a crypto refund the operator sent (checked on the chain) |
 | `security open <app id> --note=` / `security fixed <report id> --version=` | security reports and their deadline |
-| `status` | the store at a glance |
+| `status` | the store at a glance, with the sellers (commission, partner, what is missing) and apps by id |
 
 ## The daily timer
 

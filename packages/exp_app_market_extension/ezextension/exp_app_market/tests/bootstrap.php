@@ -10,7 +10,7 @@
  */
 
 date_default_timezone_set( 'UTC' );
-if ( !class_exists( 'eZPersistentObject' ) )
+if ( !class_exists( 'eZPersistentObject', false ) ) // never the kernel's (a vendor autoloader may know it): no database here
 {
     class eZPersistentObject
     {
@@ -20,13 +20,16 @@ if ( !class_exists( 'eZPersistentObject' ) )
         public function setAttribute( $name, $value ) { $this->values[$name] = $value; }
         public function hasAttribute( $name ) { return true; }
         public function attributes() { return array_keys( $this->values ); }
+        /** no database: a stored row is recorded in $GLOBALS['expmkt_stored'] (class and values) */
+        public function store( $fields = null ) { $GLOBALS['expmkt_stored'][] = array( get_class( $this ), $this->values ); }
     }
 }
 $checkout = dirname( __DIR__ );
 foreach ( array( 'expappmarket', 'expappmarketexception', 'expappmarketmoney', 'expappmarketsplit', 'expappmarkettax', 'expappmarketpricing',
                  'expappmarketsignedurl', 'expappmarketscore', 'expappmarkethttp', 'expappmarketpaymentprovider', 'expappmarketstripe',
                  'expappmarketpaypal', 'expappmarkettronpay', 'expappmarketschema', 'expappmarketobject', 'expappmarketrefund',
-                 'expappmarketpayout', 'expappmarketissuer', 'expappmarketpartner', 'expappmarketapp' ) as $file )
+                 'expappmarketpayout', 'expappmarketissuer', 'expappmarketpartner', 'expappmarketapp', 'expappmarketseller',
+                 'expappmarketcheckout' ) as $file )
 {
     require_once $checkout . '/classes/' . $file . '.php';
 }

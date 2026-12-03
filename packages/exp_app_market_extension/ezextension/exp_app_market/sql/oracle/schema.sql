@@ -10,6 +10,8 @@ END;
 /
 CREATE TABLE expmkt_seller (
   address VARCHAR2(1000),
+  commission_override INTEGER DEFAULT 0 NOT NULL,
+  commission_set INTEGER DEFAULT 0 NOT NULL,
   country VARCHAR2(2),
   created INTEGER DEFAULT 0 NOT NULL,
   email VARCHAR2(255),
@@ -22,6 +24,7 @@ CREATE TABLE expmkt_seller (
   partner_checked INTEGER DEFAULT 0 NOT NULL,
   partner_level VARCHAR2(32),
   partner_until INTEGER DEFAULT 0 NOT NULL,
+  partner_waived INTEGER DEFAULT 0 NOT NULL,
   payout_account VARCHAR2(255),
   payout_method VARCHAR2(16),
   payout_verified INTEGER DEFAULT 0 NOT NULL,

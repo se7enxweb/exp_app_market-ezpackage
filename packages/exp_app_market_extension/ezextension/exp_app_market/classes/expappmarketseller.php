@@ -15,6 +15,14 @@
  *
  * Partner subscription ended (follow-up 10): no new sales at once; the apps are hidden after PartnerGraceDays (30);
  * existing buyers keep their licenses, updates and guarantees.
+ *
+ * Set by store staff only, for one seller (the admin's seller list or ./console ext:exp_app_market:seller commission|
+ * waive-partner), each change recorded in the market's event record:
+ *   - an own commission (commission_override in basis points, in force while commission_set holds the time it was set):
+ *     it comes before the rate of the partner level, 0 included (a seller the store takes nothing from);
+ *   - a waived partner requirement (partner_waived holds the time): the seller sells without a partner subscription,
+ *     and the daily partner check does not hide the seller's apps.
+ * A seller record may wait for its owner's account (user_id 0, at most one per store) until staff hand it over.
  */
 class expAppMarketSeller extends expAppMarketObject
 {
@@ -22,7 +30,8 @@ class expAppMarketSeller extends expAppMarketObject
     {
         return self::tableDefinition( 'expmkt_seller', __CLASS__, array( 'function_attributes' => array(
             'can_sell' => 'canSell', 'missing' => 'missing', 'partner_active' => 'partnerActive', 'score_data_list' => 'scoreData',
-            'tax_rule_list' => 'taxRules', 'level_name' => 'levelName' ) ) );
+            'tax_rule_list' => 'taxRules', 'level_name' => 'levelName', 'has_own_commission' => 'hasOwnCommission',
+            'commission_percent' => 'commissionPercent', 'partner_is_waived' => 'partnerWaived' ) ) );
     }
 
     /** @return expAppMarketSeller|null */
@@ -61,9 +70,67 @@ class expAppMarketSeller extends expAppMarketObject
             $missing[] = 'a verified payout account';
         if ( !(int) $this->attribute( 'terms_accepted' ) )
             $missing[] = 'the seller agreement';
-        if ( !$this->partnerActive() )
+        if ( !$this->partnerActive() && !$this->partnerWaived() )
             $missing[] = 'an active ' . ( expAppMarket::partnerProgram() === '7x' ? '7x Partner' : 'Exponential Partner' ) . ' subscription';
+        if ( !(int) $this->attribute( 'user_id' ) )
+            $missing[] = 'the owner\'s account';
         return $missing;
+    }
+
+    /** @return bool whether store staff waived the partner subscription for this seller */
+    public function partnerWaived()
+    {
+        return (int) $this->attribute( 'partner_waived' ) > 0;
+    }
+
+    /** @return bool whether store staff set an own commission for this seller */
+    public function hasOwnCommission()
+    {
+        return (int) $this->attribute( 'commission_set' ) > 0;
+    }
+
+    /** @return string the commission in force as a percent ("0", "12.5", "15") */
+    public function commissionPercent()
+    {
+        return rtrim( rtrim( number_format( $this->commissionRate() / 100, 2, '.', '' ), '0' ), '.' );
+    }
+
+    /**
+     * Sets or removes (null) the seller's own commission; staff only, recorded in the event record.
+     * @param string|float|null $percent 0 to 100, up to two decimals; null: the partner level's rate again
+     */
+    public function setOwnCommission( $percent, $staffUserID, $note = '' )
+    {
+        $before = $this->hasOwnCommission() ? $this->commissionPercent() . ' %' : 'level rate';
+        if ( $percent === null || $percent === '' )
+        {
+            $this->setAttribute( 'commission_override', 0 );
+            $this->setAttribute( 'commission_set', 0 );
+        }
+        else
+        {
+            if ( !is_numeric( $percent ) || (float) $percent < 0 || (float) $percent > 100 )
+                throw new expAppMarketException( 'A commission is a percent from 0 to 100.' );
+            $this->setAttribute( 'commission_override', (int) round( (float) $percent * 100 ) );
+            $this->setAttribute( 'commission_set', expAppMarket::now() );
+        }
+        $after = $this->hasOwnCommission() ? $this->commissionPercent() . ' %' : 'level rate';
+        $this->save();
+        expAppMarketEvent::add( 'seller_commission', array( 'seller_id' => (int) $this->attribute( 'id' ), 'user_id' => (int) $staffUserID,
+                                                             'data' => mb_substr( "$before -> $after" . ( trim( (string) $note ) !== '' ? ': ' . trim( (string) $note ) : '' ), 0, 1000 ) ) );
+        return $this;
+    }
+
+    /** Waives the partner requirement (true) or ends the waiver (false); staff only, recorded in the event record. */
+    public function setPartnerWaived( $waived, $staffUserID, $note = '' )
+    {
+        $was = $this->partnerWaived();
+        $this->setAttribute( 'partner_waived', $waived ? ( (int) $this->attribute( 'partner_waived' ) ?: expAppMarket::now() ) : 0 );
+        $this->save();
+        if ( $was !== (bool) $waived )
+            expAppMarketEvent::add( 'seller_partner_waiver', array( 'seller_id' => (int) $this->attribute( 'id' ), 'user_id' => (int) $staffUserID,
+                                                                    'data' => mb_substr( ( $waived ? 'waived' : 'required again' ) . ( trim( (string) $note ) !== '' ? ': ' . trim( (string) $note ) : '' ), 0, 1000 ) ) );
+        return $this;
     }
 
     public function canSell()
@@ -77,9 +144,11 @@ class expAppMarketSeller extends expAppMarketObject
         return expAppMarketTax::parseRules( (string) $this->attribute( 'tax_rules' ) );
     }
 
-    /** @return int commission in basis points for this seller's level */
+    /** @return int commission in basis points: the seller's own (set by staff) or the rate of the seller's level */
     public function commissionRate()
     {
+        if ( $this->hasOwnCommission() )
+            return max( 0, min( 10000, (int) $this->attribute( 'commission_override' ) ) );
         return expAppMarket::commissionRate( $this->partnerActive() ? (string) $this->attribute( 'partner_level' ) : '' );
     }
 

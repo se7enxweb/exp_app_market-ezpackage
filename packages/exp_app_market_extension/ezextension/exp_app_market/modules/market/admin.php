@@ -32,6 +32,14 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' )
                     $seller->setAttribute( 'state', $state );
                 $seller->setAttribute( 'partner_checked', expAppMarket::now() );
                 $seller->save();
+                // the seller's own commission (empty: the level's rate) and the partner waiver, recorded when they change
+                $commission = str_replace( ',', '.', trim( (string) expAppMarketView::post( 'Commission' ) ) );
+                $current = $seller->hasOwnCommission() ? (int) $seller->attribute( 'commission_override' ) : null;
+                $wanted = $commission === '' ? null : ( is_numeric( $commission ) ? (int) round( (float) $commission * 100 ) : -1 );
+                if ( $wanted !== $current )
+                    $seller->setOwnCommission( $commission === '' ? null : $commission, $uid, 'admin' );
+                if ( (bool) expAppMarketView::post( 'PartnerWaived' ) !== $seller->partnerWaived() )
+                    $seller->setPartnerWaived( (bool) expAppMarketView::post( 'PartnerWaived' ), $uid, 'admin' );
                 expAppMarketView::flash( 'Seller saved.' );
                 break;
             case 'ReviewApp':

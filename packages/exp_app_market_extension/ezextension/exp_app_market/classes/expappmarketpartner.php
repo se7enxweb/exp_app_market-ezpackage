@@ -109,7 +109,8 @@ class expAppMarketPartner
             $seller->setAttribute( 'partner_checked', $now );
             $seller->save();
             $until = (int) $seller->attribute( 'partner_until' );
-            if ( $seller->partnerActive() || !$until )
+            // a seller whose partner requirement staff waived keeps selling without a subscription
+            if ( $seller->partnerActive() || !$until || $seller->partnerWaived() )
                 continue;
             $result['ended'][] = (int) $seller->attribute( 'id' );
             if ( $until + expAppMarket::partnerGraceDays() * 86400 > $now )

@@ -20,16 +20,19 @@ class expAppMarketCommand
         'daily' => array( 'The daily run (the timer): renewal reminders, lapsed subscriptions, refund escalations, partner checks, security deadlines, crypto payments',
                           '', array() ),
         'payouts' => array( 'Computes the payouts of a month: payouts <YYYY-MM> [--pay]', '[pay]', array( 'pay' => 'pay the ready payouts through PayPal or Stripe' ) ),
-        'seller' => array( 'Sets up a seller: seller <user id> [--legal-name=] [--address=] [--country=] [--email=] [--tax-id=] [--payout-method=paypal|stripe] [--payout-account=] [--verified] [--terms=<version>] [--level=<partner level>] [--until=<YYYY-MM-DD>] [--state=] [--tax-rules=<json>]',
-                           '[legal-name:][address:][country:][email:][tax-id:][payout-method:][payout-account:][verified][terms:][level:][until:][state:][tax-rules:]',
+        'seller' => array( 'Sets up a seller: seller <user id>|new [--legal-name=] [--address=] [--country=] [--email=] [--tax-id=] [--payout-method=paypal|stripe] [--payout-account=] [--verified] [--terms=<version>] [--level=<partner level>] [--until=<YYYY-MM-DD>] [--state=] [--tax-rules=<json>]; staff settings: seller commission <seller id> <percent>|level, seller waive-partner <seller id> yes|no, seller owner <seller id> <user id> [--note=]',
+                           '[legal-name:][address:][country:][email:][tax-id:][payout-method:][payout-account:][verified][terms:][level:][until:][state:][tax-rules:][note:]',
                            array( 'level' => 'the active partner level (from the partner subscription)', 'until' => 'the end of the partner subscription',
-                                  'verified' => 'the payout account is verified', 'terms' => 'the version of the seller agreement accepted' ) ),
-        'app' => array( 'Lists an app: app <vendor/name> --seller=<user id> [--title=] [--summary=] [--model=one_time|subscription|free_support|tiers] [--price=99.00] [--currency=USD] [--interval=month|year] [--tiers=<json>] [--warranty=90] [--support=] [--support-hours=48] [--security=14] [--upgrade=free|discount|full] [--major=1] [--compat=<json>] [--bundle=<vendor/name,...>] [--private] [--state=draft|review|listed|hidden] [--reviewed=<version>]',
-                        '[seller:][title:][summary:][model:][price:][currency:][interval:][tiers:][warranty:][support:][support-hours:][security:][upgrade:][major:][compat:][bundle:][private][state:][reviewed:][trial:]',
+                                  'verified' => 'the payout account is verified', 'terms' => 'the version of the seller agreement accepted',
+                                  'note' => 'why (commission, waive-partner): kept in the market\'s event record' ) ),
+        'app' => array( 'Lists an app: app <vendor/name> --seller=<user id>|--seller-id=<seller id> [--title=] [--summary=] [--description-file=<file>] [--model=one_time|subscription|free_support|tiers] [--price=99.00] [--currency=USD] [--interval=month|year] [--tiers=<json>] [--warranty=90] [--support=] [--support-hours=48] [--security=14] [--upgrade=free|discount|full] [--major=1] [--compat=<json>] [--bundle=<vendor/name,...>] [--private] [--state=draft|review|listed|hidden] [--reviewed=<version>]',
+                        '[seller:][seller-id:][title:][summary:][description-file:][model:][price:][currency:][interval:][tiers:][warranty:][support:][support-hours:][security:][upgrade:][major:][compat:][bundle:][private][state:][reviewed:][trial:]',
                         array( 'reviewed' => 'record the 7x review of a version (approved)' ) ),
+        'preview' => array( 'What a checkout of an app would charge a buyer and how it would be divided, without a purchase or a payment (drafts too): preview <vendor/name> --country=<XX> [--vat-id=] [--tier=] [--coupon=] [--provider=stripe] [--fee=<minor units>]',
+                            '[country:][vat-id:][tier:][coupon:][provider:][fee:]', array( 'fee' => 'the payment fee in minor units (default: the provider\'s FeePercent and FeeFixed)' ) ),
         'refund-sent' => array( 'Records the transaction of a crypto refund the operator sent: refund-sent <refund id> <transaction id>', '', array() ),
         'security' => array( 'Security reports: security open <app id> --note=<text> | security fixed <report id> --version=<version>', '[note:][version:]', array() ),
-        'status' => array( 'Sellers, apps, purchases, licenses, refunds, payouts and whether paid sales are on', '', array() ),
+        'status' => array( 'Sellers, apps, purchases, licenses, refunds, payouts and whether paid sales are on; the sellers and apps by id', '', array() ),
     );
 
     /** @var eZCLI */
@@ -204,12 +207,97 @@ class expAppMarketCommand
         return $failed ? 1 : 0;
     }
 
+    /** @return expAppMarketSeller the seller named by its id (store staff commands) */
+    protected function sellerByID( $id )
+    {
+        $seller = expAppMarketSeller::fetch( (int) $id );
+        if ( !$seller || $seller->attribute( 'store' ) !== expAppMarket::store() )
+            throw new expAppMarketException( 'No seller ' . (int) $id . ' in this store (./console ext:exp_app_market:status lists them).' );
+        return $seller;
+    }
+
+    /** @return int the user id of the staff member at the console (the script's signed-in user, 0 for anonymous) */
+    protected function staffUserID()
+    {
+        if ( !class_exists( 'eZUser' ) )
+            return 0;
+        $id = (int) eZUser::currentUserID();
+        return $id === (int) eZUser::anonymousId() ? 0 : $id;
+    }
+
+    /** @return string how a staff change from the console is recorded: the shell user who ran it and the --note */
+    protected function consoleNote()
+    {
+        $who = (string) ( getenv( 'SUDO_USER' ) ?: ( function_exists( 'posix_geteuid' ) ? ( posix_getpwuid( posix_geteuid() )['name'] ?? '' ) : '' ) );
+        return 'console' . ( $who !== '' ? " ($who)" : '' ) . ( $this->opt( 'note' ) ? ', ' . $this->opt( 'note' ) : '' );
+    }
+
     protected function cmdSeller()
     {
-        $userID = (int) ( $this->args[0] ?? 0 );
+        $action = (string) ( $this->args[0] ?? '' );
+        if ( $action === 'commission' )
+        {
+            // seller commission <seller id> <percent>|level: the seller's own commission, before the level's rate
+            $seller = $this->sellerByID( $this->args[1] ?? 0 );
+            $value = strtolower( trim( (string) ( $this->args[2] ?? '' ) ) );
+            if ( $value === '' )
+                throw new expAppMarketException( 'seller commission <seller id> <percent, 0 to 100>|level' );
+            $seller->setOwnCommission( $value === 'level' ? null : str_replace( ',', '.', $value ), $this->staffUserID(), $this->consoleNote() );
+            $this->cli->output( 'PASS seller ' . (int) $seller->attribute( 'id' ) . ': commission ' . $seller->commissionPercent() . ' %'
+                                . ( $seller->hasOwnCommission() ? ' (own, set by staff)' : ' (the partner level\'s rate)' ) );
+            return 0;
+        }
+        if ( $action === 'waive-partner' )
+        {
+            // seller waive-partner <seller id> yes|no: sells without a partner subscription
+            $seller = $this->sellerByID( $this->args[1] ?? 0 );
+            $value = strtolower( (string) ( $this->args[2] ?? '' ) );
+            if ( !in_array( $value, array( 'yes', 'no' ), true ) )
+                throw new expAppMarketException( 'seller waive-partner <seller id> yes|no' );
+            $seller->setPartnerWaived( $value === 'yes', $this->staffUserID(), $this->consoleNote() );
+            $missing = $seller->missing();
+            $this->cli->output( 'PASS seller ' . (int) $seller->attribute( 'id' ) . ': partner requirement ' . ( $seller->partnerWaived() ? 'waived' : 'applies' )
+                                . ( $missing ? '; missing: ' . implode( ', ', $missing ) : '; can sell' ) );
+            return 0;
+        }
+        if ( $action === 'owner' )
+        {
+            // seller owner <seller id> <user id>: hands a seller record that waits for its owner to the owner's account
+            $seller = $this->sellerByID( $this->args[1] ?? 0 );
+            $userID = (int) ( $this->args[2] ?? 0 );
+            if ( !$userID || !eZUser::fetch( $userID ) )
+                throw new expAppMarketException( 'Name the existing user id of the owner.' );
+            $other = expAppMarketSeller::fetchByUser( $userID );
+            if ( $other && (int) $other->attribute( 'id' ) !== (int) $seller->attribute( 'id' ) )
+                throw new expAppMarketException( 'User ' . $userID . ' has seller record ' . (int) $other->attribute( 'id' ) . ' already.' );
+            $was = (int) $seller->attribute( 'user_id' );
+            $seller->setAttribute( 'user_id', $userID );
+            if ( !$was && preg_match( '/^S0?$/', (string) $seller->attribute( 'invoice_prefix' ) ) )
+                $seller->setAttribute( 'invoice_prefix', 'S' . $userID );
+            $seller->save();
+            expAppMarketEvent::add( 'seller_owner', array( 'seller_id' => (int) $seller->attribute( 'id' ), 'user_id' => $this->staffUserID(),
+                                                           'data' => "user $was -> $userID" ) );
+            $this->cli->output( 'PASS seller ' . (int) $seller->attribute( 'id' ) . " belongs to user $userID now" );
+            return 0;
+        }
+        if ( $action === 'new' )
+        {
+            // seller new [options]: a seller record that waits for its owner's account (user 0, one per store)
+            if ( expAppMarketSeller::fetchByUser( 0 ) )
+                throw new expAppMarketException( 'A seller record waits for its owner already (seller ' . (int) expAppMarketSeller::fetchByUser( 0 )->attribute( 'id' )
+                                                 . '); hand it over with seller owner first.' );
+            $seller = expAppMarketSeller::create( 0, array( 'invoice_prefix' => 'S0' ) );
+            return $this->sellerOptions( $seller, 0 );
+        }
+        $userID = (int) $action;
         if ( !$userID || !eZUser::fetch( $userID ) )
             throw new expAppMarketException( 'Name an existing user id.' );
         $seller = expAppMarketSeller::fetchByUser( $userID ) ?: expAppMarketSeller::create( $userID );
+        return $this->sellerOptions( $seller, $userID );
+    }
+
+    protected function sellerOptions( expAppMarketSeller $seller, $userID )
+    {
         $map = array( 'legal-name' => 'legal_name', 'address' => 'address', 'country' => 'country', 'email' => 'email', 'tax-id' => 'tax_id',
                       'payout-method' => 'payout_method', 'payout-account' => 'payout_account', 'level' => 'partner_level', 'state' => 'state' );
         foreach ( $map as $option => $field )
@@ -246,9 +334,9 @@ class expAppMarketCommand
         $app = expAppMarketApp::fetchByPackage( $package );
         if ( !$app )
         {
-            $seller = expAppMarketSeller::fetchByUser( (int) $this->opt( 'seller', 0 ) );
-            if ( !$seller )
-                throw new expAppMarketException( 'A new app needs --seller=<user id> of a seller.' );
+            $seller = $this->opt( 'seller-id' ) ? $this->sellerByID( $this->opt( 'seller-id' ) ) : expAppMarketSeller::fetchByUser( (int) $this->opt( 'seller', 0 ) );
+            if ( !$seller || ( !$this->opt( 'seller-id' ) && !(int) $this->opt( 'seller', 0 ) ) )
+                throw new expAppMarketException( 'A new app needs --seller=<user id> of a seller, or --seller-id=<seller id>.' );
             $app = new expAppMarketApp( array( 'store' => expAppMarket::store(), 'seller_id' => (int) $seller->attribute( 'id' ), 'package_name' => $package,
                                                'slug' => str_replace( '/', '-', $package ), 'title' => $package, 'warranty_days' => expAppMarket::warrantyMinimumDays(),
                                                'security_days' => expAppMarket::securityFixDays(), 'support_hours' => 48, 'major_version' => 1,
@@ -268,6 +356,13 @@ class expAppMarketCommand
             $app->setAttribute( 'price', expAppMarketMoney::parse( $this->opt( 'price' ), $currency ) );
         if ( $this->opt( 'private' ) )
             $app->setAttribute( 'private_source', 1 );
+        if ( $this->opt( 'description-file' ) )
+        {
+            $text = @file_get_contents( (string) $this->opt( 'description-file' ) );
+            if ( $text === false )
+                throw new expAppMarketException( 'Cannot read ' . $this->opt( 'description-file' ) . '.' );
+            $app->setAttribute( 'description', $text );
+        }
         if ( $this->opt( 'bundle' ) !== null )
             $app->setJSON( 'bundle', array_values( array_filter( array_map( 'trim', explode( ',', strtolower( (string) $this->opt( 'bundle' ) ) ) ), 'strlen' ) ) );
         if ( $this->opt( 'reviewed' ) )
@@ -290,6 +385,33 @@ class expAppMarketCommand
         $this->cli->output( 'PASS app ' . (int) $app->attribute( 'id' ) . " $package (" . $app->attribute( 'state' ) . ', ' . $app->priceText() . ')'
                             . ( $problems ? '; to fix before listing: ' . implode( ' ', $problems ) : '' ) );
         return 0;
+    }
+
+    protected function cmdPreview()
+    {
+        $package = strtolower( (string) ( $this->args[0] ?? '' ) );
+        $app = $package !== '' ? expAppMarketApp::fetchByPackage( $package ) : null;
+        if ( !$app )
+            throw new expAppMarketException( 'No app ' . $package . ' in this store.' );
+        $seller = $app->seller();
+        if ( !$seller )
+            throw new expAppMarketException( 'The app has no seller.' );
+        $p = expAppMarketCheckout::preview( $app, $seller, array( 'country' => $this->opt( 'country', '' ), 'vat_id' => $this->opt( 'vat-id', '' ),
+                                                                  'tier' => $this->opt( 'tier', '' ), 'coupon' => $this->opt( 'coupon', '' ),
+                                                                  'provider' => $this->opt( 'provider', 'stripe' ), 'fee' => $this->opt( 'fee' ) ) );
+        $c = $p['currency'];
+        $m = function ( $amount ) use ( $c ) { return expAppMarketMoney::format( (int) $amount, $c ); };
+        $this->cli->output( 'app ' . $app->attribute( 'package_name' ) . ' (' . $app->attribute( 'state' ) . '), seller ' . (int) $seller->attribute( 'id' )
+                            . ', buyer ' . strtoupper( (string) $this->opt( 'country' ) ) . ( $this->opt( 'vat-id' ) ? ' with a VAT id' : ' without a VAT id' ) );
+        $this->cli->output( 'price ' . $m( $p['price'] ) . ( $p['recurring'] ? ' a ' . $p['interval'] : '' ) . ( $p['discount'] ? ', discount ' . $m( $p['discount'] ) : '' ) );
+        $this->cli->output( 'tax ' . $m( $p['tax'] ) . ' (' . ( $p['tax_label'] !== '' ? $p['tax_label'] . ', ' : '' ) . rtrim( rtrim( number_format( $p['tax_rate'] / 100, 2, '.', '' ), '0' ), '.' ) . ' %)' );
+        $this->cli->output( 'gross ' . $m( $p['gross'] ) . ', payment fee ' . $m( $p['fee'] ) . ', divided base ' . $m( $p['base'] ) );
+        $this->cli->output( 'commission ' . $m( $p['commission'] ) . ' (' . rtrim( rtrim( number_format( $p['commission_rate'] / 100, 2, '.', '' ), '0' ), '.' ) . ' %'
+                            . ( $seller->hasOwnCommission() ? ', the seller\'s own' : ', the level\'s rate' ) . ')' );
+        $this->cli->output( 'seller ' . $m( $p['seller_net'] ) . ' (base ' . $m( $p['base'] - $p['commission'] ) . ' + tax ' . $m( $p['seller_tax_share'] ) . ')' );
+        $ok = $p['fee'] + $p['commission'] + $p['seller_net'] === $p['gross'] || $p['fee'] >= $p['gross'];
+        $this->cli->output( $ok ? 'PASS the parts add up to the gross' : 'FAIL the parts do not add up' );
+        return $ok ? 0 : 1;
     }
 
     protected function cmdRefundSent()
@@ -345,6 +467,18 @@ class expAppMarketCommand
                          'expmkt_refund' => 'refund requests', 'expmkt_payout' => 'payouts', 'expmkt_review' => 'reviews', 'expmkt_invoice' => 'invoices',
                          'expmkt_mail' => 'mails' ) as $table => $label )
             $this->cli->output( sprintf( '%-16s %d', $label, $count( $table ) ) );
+        // the sellers by id (the staff commands name them so), without personal data
+        foreach ( expAppMarketSeller::fetchWhere( array( 'store' => expAppMarket::store() ), array( 'id' => 'asc' ), 0, 1000 ) as $s )
+        {
+            $missing = $s->missing();
+            $this->cli->output( sprintf( 'seller %d: user %d, %s, commission %s %% (%s), partner %s%s', (int) $s->attribute( 'id' ), (int) $s->attribute( 'user_id' ),
+                                         $s->attribute( 'state' ), $s->commissionPercent(), $s->hasOwnCommission() ? 'own' : 'level',
+                                         $s->partnerWaived() ? 'waived' : ( $s->partnerActive() ? 'active' : 'required' ),
+                                         $missing ? '; missing: ' . implode( ', ', $missing ) : '; can sell' ) );
+        }
+        foreach ( expAppMarketApp::fetchWhere( array( 'store' => expAppMarket::store() ), array( 'id' => 'asc' ), 0, 1000 ) as $a )
+            $this->cli->output( sprintf( 'app %d: %s, seller %d, %s, review %s, %s', (int) $a->attribute( 'id' ), $a->attribute( 'package_name' ),
+                                         (int) $a->attribute( 'seller_id' ), $a->attribute( 'state' ), $a->attribute( 'review_state' ), $a->priceText() ) );
         return 0;
     }
 }

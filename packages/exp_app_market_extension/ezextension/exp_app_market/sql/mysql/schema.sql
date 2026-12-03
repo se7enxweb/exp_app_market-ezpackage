@@ -4,6 +4,8 @@
 
 CREATE TABLE expmkt_seller (
   address varchar(1000) NOT NULL DEFAULT '',
+  commission_override int(11) NOT NULL DEFAULT '0',
+  commission_set int(11) NOT NULL DEFAULT '0',
   country varchar(2) NOT NULL DEFAULT '',
   created int(11) NOT NULL DEFAULT '0',
   email varchar(255) NOT NULL DEFAULT '',
@@ -16,6 +18,7 @@ CREATE TABLE expmkt_seller (
   partner_checked int(11) NOT NULL DEFAULT '0',
   partner_level varchar(32) NOT NULL DEFAULT '',
   partner_until int(11) NOT NULL DEFAULT '0',
+  partner_waived int(11) NOT NULL DEFAULT '0',
   payout_account varchar(255) NOT NULL DEFAULT '',
   payout_method varchar(16) NOT NULL DEFAULT '',
   payout_verified int(11) NOT NULL DEFAULT '0',

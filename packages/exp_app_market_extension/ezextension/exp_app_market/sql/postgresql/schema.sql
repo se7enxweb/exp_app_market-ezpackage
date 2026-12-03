@@ -10,6 +10,8 @@ CREATE SEQUENCE IF NOT EXISTS expmkt_seller_id_seq
   CACHE 1;
 CREATE TABLE IF NOT EXISTS expmkt_seller (
   address character varying(1000) DEFAULT ''::character varying NOT NULL,
+  commission_override integer DEFAULT 0 NOT NULL,
+  commission_set integer DEFAULT 0 NOT NULL,
   country character varying(2) DEFAULT ''::character varying NOT NULL,
   created integer DEFAULT 0 NOT NULL,
   email character varying(255) DEFAULT ''::character varying NOT NULL,
@@ -22,6 +24,7 @@ CREATE TABLE IF NOT EXISTS expmkt_seller (
   partner_checked integer DEFAULT 0 NOT NULL,
   partner_level character varying(32) DEFAULT ''::character varying NOT NULL,
   partner_until integer DEFAULT 0 NOT NULL,
+  partner_waived integer DEFAULT 0 NOT NULL,
   payout_account character varying(255) DEFAULT ''::character varying NOT NULL,
   payout_method character varying(16) DEFAULT ''::character varying NOT NULL,
   payout_verified integer DEFAULT 0 NOT NULL,

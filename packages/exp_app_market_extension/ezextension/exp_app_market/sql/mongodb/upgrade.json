@@ -5,7 +5,7 @@
             "indexes": []
         },
         "1.0.1": {
-            "comment": "bundles: expmkt_app.bundle (a field, no migration)",
+            "comment": "bundles: expmkt_app.bundle; a seller's own commission and the partner waiver: expmkt_seller.commission_override, commission_set, partner_waived (fields, no migration; a missing field reads as 0)",
             "indexes": []
         }
     }

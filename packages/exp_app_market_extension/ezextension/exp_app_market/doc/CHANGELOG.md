@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.1 (2026-12-02)
+
+- Added: A seller's own commission, set by store staff only (Market admin > Sellers, or `seller commission <seller id>
+  <percent>|level`): 0 to 100 %, used before the partner level's rate at checkout, on renewals and in the payouts;
+  0 % means the store takes nothing (payment fees still apply), a refund then gives nothing back from the store, and a
+  month without commission gets no commission invoice. Each change is recorded in the event record.
+- Added: The partner requirement waived for one seller, set by store staff only (Market admin > Sellers, or `seller
+  waive-partner <seller id> yes|no`): the seller sells without a partner subscription and the daily partner check does
+  not hide the seller's apps. Each change is recorded.
+- Added: A seller record that waits for its owner's account (`seller new`, then `seller owner <seller id> <user id>`),
+  and `app --seller-id=<seller id>` and `--description-file=` for listing an app of such a seller.
+- Added: `preview <vendor/name> --country=<XX> [--vat-id=] [--fee=]`, what a checkout would charge a buyer and how it
+  would be divided (the tax line, the fee, the commission and its rate, the seller's share), without a purchase or a
+  payment, drafts included.
+- Added: The seller dashboard's overview shows the store commission that applies to the seller.
+- Updated: `status` lists the sellers (commission and whether it is their own, the partner requirement, what keeps
+  them from selling) and the apps by id, without personal data, for the staff commands that name them.
+- Updated: Table upgrade: the columns expmkt_seller.commission_override, commission_set and partner_waived
+  (`install-schema` adds them; sql/<engine>/upgrade.sql). Existing sellers keep the level's rate.
+- Updated: MONEY.md, SELLERS.md, COMMANDS.md and the seller guide in English and German describe the own commission,
+  the waiver, the preview, and what Stripe Connect payouts do automatically and what store staff do by hand.
+- Updated: The unit tests use their own stand-in for the persistent objects even when a vendor autoloader knows the
+  kernel's class, so a stored row is recorded instead of reaching for a database.
+
 ## 1.0.0 (2026-12-02)
 
 - Added: The App Market for the store sites: pricing models (one-time, subscription, free with paid support, tiers),

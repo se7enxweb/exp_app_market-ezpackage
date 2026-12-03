@@ -18,7 +18,8 @@
         <div><dt>{'Downloads'|i18n( 'extension/exp_app_market' )}</dt><dd>{$stats.downloads}</dd></div>
         <div><dt>{'Open refund requests'|i18n( 'extension/exp_app_market' )}</dt><dd>{$open_refunds|count}</dd></div>
         <div><dt>{'Seller score'|i18n( 'extension/exp_app_market' )}</dt><dd>{$score.score}/100</dd></div>
-        <div><dt>{'Partner level'|i18n( 'extension/exp_app_market' )}</dt><dd>{$seller.level_name|wash}{if $seller.partner_until} ({'until'|i18n( 'extension/exp_app_market' )} {$seller.partner_until|l10n( 'shortdate' )}){/if}</dd></div>
+        <div><dt>{'Partner level'|i18n( 'extension/exp_app_market' )}</dt><dd>{$seller.level_name|wash}{if $seller.partner_until} ({'until'|i18n( 'extension/exp_app_market' )} {$seller.partner_until|l10n( 'shortdate' )}){/if}{if $seller.partner_is_waived} ({'not required for you'|i18n( 'extension/exp_app_market' )}){/if}</dd></div>
+        <div><dt>{'Store commission'|i18n( 'extension/exp_app_market' )}</dt><dd>{$seller.commission_percent|wash} %</dd></div>
     </dl>
     <table class="expmkt-table"><thead><tr><th scope="col">{'Currency'|i18n( 'extension/exp_app_market' )}</th><th scope="col">{'Sales'|i18n( 'extension/exp_app_market' )}</th><th scope="col">{'Gross'|i18n( 'extension/exp_app_market' )}</th><th scope="col">{'Your share'|i18n( 'extension/exp_app_market' )}</th><th scope="col">{'Refunded'|i18n( 'extension/exp_app_market' )}</th></tr></thead>
     <tbody>{foreach $revenue as $r}<tr><td>{$r.currency|wash}</td><td>{$r.sales}</td><td>{$r.gross|wash}</td><td>{$r.net|wash}</td><td>{$r.refunded|wash}</td></tr>{/foreach}</tbody></table>

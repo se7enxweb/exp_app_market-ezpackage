@@ -12,6 +12,10 @@ after 30 days; buyers keep their licenses, updates and guarantees.
 Benefits by level: a lower commission (`[Commission] LevelPercent[]`), featured placement (`FeaturedLevels[]`), faster
 human review (`ReviewDays[]`).
 
+Set by store staff only, for one seller, and recorded in the event record: an own commission (0 to 100 %, before the
+level's rate) and a waived partner requirement (the seller sells without a subscription and the daily check hides
+nothing); see [MONEY.md](MONEY.md). A seller record may wait for its owner's account (`seller new`, then `seller owner`).
+
 ## Review
 
 Every release passes the registry's automated scan (exp_package_registry). Paid apps also get a human review by the

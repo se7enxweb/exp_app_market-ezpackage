@@ -18,7 +18,9 @@
  * stays within Oracle's 30 characters and no column is a reserved word of the five engines (hence billing_interval,
  * partner_level, invoice_no, day_key). Money is stored as integers in the currency's minor unit (cents).
  *
- *   expmkt_seller    a seller of one store: legal data, payout account, partner level, strikes, score, tax rules
+ *   expmkt_seller    a seller of one store: legal data, payout account, partner level, strikes, score, tax rules, and
+ *                    what store staff set for one seller: an own commission (commission_override in basis points, used
+ *                    when commission_set is a time) and a waived partner requirement (partner_waived, a time)
  *   expmkt_app       an app for sale: pricing, warranty, support, guarantees, upgrade policy, review state
  *   expmkt_purchase  one payment (a purchase or a renewal): the order, the provider, the split, the invoice
  *   expmkt_license   what a buyer owns: the registry key, lifetime or subscription, its period, revocation
@@ -53,10 +55,11 @@ class expAppMarketSchema
         $tables = array(
             'expmkt_seller' => array(
                 'fields' => array(
-                    'address' => $varchar( 1000 ), 'country' => $varchar( 2 ), 'created' => $int, 'email' => $varchar( 255 ),
+                    'address' => $varchar( 1000 ), 'commission_override' => $int, 'commission_set' => $int,
+                    'country' => $varchar( 2 ), 'created' => $int, 'email' => $varchar( 255 ),
                     'holdback_percent' => $int, 'id' => $auto, 'invoice_prefix' => $varchar( 16 ), 'invoice_seq' => $int,
                     'legal_name' => $varchar( 255 ), 'modified' => $int, 'partner_checked' => $int, 'partner_level' => $varchar( 32 ),
-                    'partner_until' => $int, 'payout_account' => $varchar( 255 ), 'payout_method' => $varchar( 16 ),
+                    'partner_until' => $int, 'partner_waived' => $int, 'payout_account' => $varchar( 255 ), 'payout_method' => $varchar( 16 ),
                     'payout_verified' => $int, 'score' => $int, 'score_data' => $text, 'state' => $varchar( 16, 'pending' ),
                     'store' => $varchar( 32 ), 'strikes' => $int, 'tax_id' => $varchar( 64 ), 'tax_rules' => $text,
                     'terms_accepted' => $int, 'terms_version' => $varchar( 32 ), 'user_id' => $int,

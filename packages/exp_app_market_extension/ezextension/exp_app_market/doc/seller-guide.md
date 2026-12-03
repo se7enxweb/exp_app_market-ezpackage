@@ -16,7 +16,8 @@ German: [ger-de/seller-guide.md](ger-de/seller-guide.md).
   The levels and prices are published on https://exponential.earth/partner. You can join both programs and list an app
   in both stores. Higher levels bring a lower commission (as published by the store), featured placement on Discover
   (Silver, Gold, Platinum) and faster human review. If your partner subscription ends, new sales stop at once and your
-  apps are hidden after 30 days; your buyers keep their licenses, updates and guarantees.
+  apps are hidden after 30 days; your buyers keep their licenses, updates and guarantees. Store staff may waive the
+  partner requirement for a seller by agreement; the dashboard then shows "not required for you" next to the level.
 - **Seller terms.** Fill in your profile in the seller dashboard (`market/seller/profile`): your legal name and address
   (they go on your invoices), your tax id, an e-mail for sales and refunds, your payout account (a PayPal e-mail or a
   Stripe connected account `acct_...`), your tax rules per country, and accept the seller agreement. The store verifies
@@ -80,7 +81,9 @@ requests and your strikes; below 5 sales it shows as "new seller".
 ## 6. Money in brief
 
 Payment fees come off first, then the store's commission (15 %, lower at higher partner levels when published); the
-rest is yours, with the tax. Example: USD 99.00, no tax, card fee 3.17: commission 14.37, you get 81.46. Invoices are
+rest is yours, with the tax. Example: USD 99.00, no tax, card fee 3.17: commission 14.37, you get 81.46. By agreement
+store staff may set an own commission for a seller (down to 0 %); the dashboard's overview shows the store commission
+that applies to you, and each sale records its rate. With 0 % the same example pays you 95.83. Invoices are
 issued in your name, in your number series; you remit the tax. Payouts are monthly, per currency, through PayPal or
 Stripe, with 10 % held back for 30 days after the month. Details: [MONEY.md](MONEY.md).
 

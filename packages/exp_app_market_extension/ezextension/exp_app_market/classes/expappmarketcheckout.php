@@ -95,6 +95,43 @@ class expAppMarketCheckout
         return array( 'redirect' => (string) $checkout['redirect'], 'purchase' => $purchase, 'token' => $token );
     }
 
+    /**
+     * What a checkout would charge and how the payment would be divided, without a purchase, an order or a payment (for
+     * staff checks of a listing, drafts included): the quote, the seller's tax for the buyer's country and VAT id, the
+     * gross, the payment fee (given, or the provider's FeePercent/FeeFixed estimate) and the split with the seller's
+     * commission in force (their own, set by staff, or the level's rate).
+     * @param array $o country, vat_id, tier, coupon, provider, fee (minor units; overrides the estimate)
+     * @return array price, discount, tax, tax_label, tax_rate, gross, currency, fee, base, commission, commission_rate,
+     *               seller_net, seller_tax_share, recurring, interval
+     */
+    public static function preview( expAppMarketApp $app, expAppMarketSeller $seller, array $o )
+    {
+        $country = strtoupper( (string) ( $o['country'] ?? '' ) );
+        if ( !preg_match( '/^[A-Z]{2}$/', $country ) )
+            throw new expAppMarketException( 'Name the buyer\'s country (two letters).' );
+        $quote = expAppMarketPricing::quote( $app->pricingRow(), array( 'tier' => (string) ( $o['tier'] ?? '' ), 'coupon' => (string) ( $o['coupon'] ?? '' ) ) );
+        $tax = expAppMarketTax::apply( $quote['price'], $seller->taxRules(), $country, (string) ( $o['vat_id'] ?? '' ) );
+        if ( isset( $o['fee'] ) && $o['fee'] !== null && $o['fee'] !== '' )
+            $fee = (int) $o['fee'];
+        else
+        {
+            try
+            {
+                $fee = expAppMarketPaymentProvider::get( (string) ( $o['provider'] ?? 'stripe' ) )->estimatedFee( $tax['gross'] );
+            }
+            catch ( expAppMarketException $e )
+            {
+                $fee = 0;
+            }
+        }
+        $split = expAppMarketSplit::compute( $tax['gross'], $fee, $tax['tax'], $seller->commissionRate() );
+        return array( 'price' => $tax['net'], 'discount' => $quote['discount'], 'tax' => $tax['tax'], 'tax_label' => $tax['label'],
+                      'tax_rate' => $tax['rate'], 'gross' => $tax['gross'], 'currency' => (string) $app->attribute( 'currency' ),
+                      'fee' => $split['fee'], 'base' => $split['base'], 'commission' => $split['commission'], 'commission_rate' => $split['commission_rate'],
+                      'seller_net' => $split['seller_net'], 'seller_tax_share' => $split['seller_net'] - $split['base'] + $split['commission'],
+                      'recurring' => $quote['recurring'], 'interval' => $quote['interval'] );
+    }
+
     /** @return int the id of a temporary order of the kernel shop for the purchase (0 when the shop is not there) */
     protected static function createOrder( expAppMarketApp $app, expAppMarketPurchase $purchase, array $o )
     {

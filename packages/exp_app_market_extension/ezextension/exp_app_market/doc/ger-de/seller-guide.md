@@ -19,7 +19,8 @@ English: [../seller-guide.md](../seller-guide.md).
   App in beiden Stores anbieten. Höhere Stufen bringen eine niedrigere Provision (wie vom Store veröffentlicht), eine
   hervorgehobene Platzierung auf Discover (Silver, Gold, Platinum) und eine schnellere Prüfung. Endet Ihr
   Partner-Abonnement, stoppen neue Verkäufe sofort, und Ihre Apps werden nach 30 Tagen ausgeblendet; Ihre Käufer
-  behalten ihre Lizenzen, Updates und Garantien.
+  behalten ihre Lizenzen, Updates und Garantien. Nach Vereinbarung kann das Store-Team die Partnervoraussetzung für
+  einen Verkäufer aufheben; das Dashboard zeigt dann neben der Stufe „not required for you".
 - **Verkäuferbedingungen.** Füllen Sie im Verkäufer-Dashboard Ihr Profil aus (`market/seller/profile`): Ihren
   rechtlichen Namen und Ihre Anschrift (sie stehen auf Ihren Rechnungen), Ihre Steuernummer, eine E-Mail-Adresse für
   Verkäufe und Erstattungen, Ihr Auszahlungskonto (eine PayPal-E-Mail-Adresse oder ein verbundenes Stripe-Konto
@@ -90,7 +91,10 @@ Verwarnungen zusammen; unter 5 Verkäufen steht dort „new seller".
 
 Zuerst gehen die Zahlungsgebühren ab, dann die Provision des Stores (15 %, bei höheren Partnerstufen weniger, wenn
 veröffentlicht); der Rest gehört Ihnen, mit der Steuer. Beispiel: USD 99,00, keine Steuer, Kartengebühr 3,17:
-Provision 14,37, Sie erhalten 81,46. Rechnungen werden in Ihrem Namen und in Ihrem Nummernkreis ausgestellt; Sie führen
+Provision 14,37, Sie erhalten 81,46. Nach Vereinbarung kann das Store-Team für einen Verkäufer eine eigene Provision
+festlegen (bis hinunter auf 0 %); die Übersicht des Dashboards zeigt die für Sie geltende Store-Provision, und jeder
+Verkauf speichert seinen Satz. Mit 0 % erhalten Sie im selben Beispiel 95,83. Rechnungen werden in Ihrem Namen und in
+Ihrem Nummernkreis ausgestellt; Sie führen
 die Steuer ab. Auszahlungen erfolgen monatlich, je Währung, über PayPal oder Stripe; 10 % werden bis 30 Tage nach dem
 Monat einbehalten. Einzelheiten: [MONEY.md](../MONEY.md) (Englisch).
 

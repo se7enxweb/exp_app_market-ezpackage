@@ -13,7 +13,8 @@ to browse and install; the registry is [exp_package_registry](https://github.com
   tiers. The seller sets one price in one currency; the payment provider converts. Sales and launch prices, coupons.
 - **Payments:** Stripe Checkout (cards, Apple Pay, Google Pay), PayPal (orders and subscriptions), and crypto on the
   TRON network (TRC-20 USDT, refunds in the same coin). No invoice or bank transfer. Test or sandbox mode until launch.
-- **Money:** payment fees come off first, then the store's 15 % commission (lower by partner level when configured), the
+- **Money:** payment fees come off first, then the store's 15 % commission (lower by partner level when configured, or a
+  seller's own rate set by store staff, 0 % included), the
   rest and the tax to the seller. A 10 % payout holdback for 30 days. Monthly payouts through PayPal or Stripe.
 - **Invoices:** generated in the seller's name with the seller's tax rules per country; the store invoices its
   commission to the seller with each payout.
@@ -22,7 +23,8 @@ to browse and install; the registry is [exp_package_registry](https://github.com
   Checked only on download; installed apps never phone home. A refund revokes the license; the code keeps running.
 - **Warranty and guarantees:** at least 90 days of fixes, a 14-day money-back guarantee (the seller decides first, the
   store after 3 days, finally), works as described, compatibility, security fixes within 14 days (or delisting), escrow.
-- **Sellers:** active partners only (Exponential Partner or 7x Partner, levels from the partner subscriptions), with a
+- **Sellers:** active partners only (Exponential Partner or 7x Partner, levels from the partner subscriptions; store staff
+  may waive the requirement for a seller), with a
   public seller score, strikes and delisting, faster review and featured placement by level.
 - **Reviews:** verified-buyer reviews and community reviews, kept apart, moderated, with the seller's reply.
 - **Support:** the store's ticketsystem (refund tickets, the review queue, escalations), mail, the Katalyst client area.
