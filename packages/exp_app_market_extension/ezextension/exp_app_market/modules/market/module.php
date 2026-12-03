@@ -16,6 +16,8 @@
  *   market/seller[/<tab>]           the seller dashboard (policy market/sell); tabs connect, connected, reconnect: Stripe Connect
  *   market/invite/<seller>/<expires>/<token>/<sig>  a seller's invite: takes over a seller record waiting for its owner
  *   market/screenshot/<app>/<n>     a screenshot of an app's page, from the store's storage
+ *   market/listing                  ask for a package to be listed in the App Store (signed in); the staff review it on
+ *                                   market/admin/requests, the owner approves it (exp_app_store ApprovedPackages[])
  *   market/admin[/<tab>]            the store's administration (policy market/admin)
  *   market/api/<action>             JSON for a buyer's site: claim (the key of a purchase made from its admin)
  *   market/registrykeys             the registry side of the remote key issuer (signed; [Registry] Role=registry)
@@ -49,6 +51,7 @@ $ViewList['api'] = array( 'script' => 'api.php', 'params' => array( 'Action' ), 
 $ViewList['registrykeys'] = array( 'script' => 'registrykeys.php', 'params' => array() );
 $ViewList['invite'] = array( 'script' => 'invite.php', 'params' => array( 'SellerID', 'Expires', 'Token', 'Sig' ) );
 $ViewList['screenshot'] = array( 'script' => 'screenshot.php', 'params' => array( 'AppID', 'Number' ) );
+$ViewList['listing'] = array( 'script' => 'listing.php', 'functions' => array( 'read' ), 'params' => array() );
 
 $FunctionList = array();
 // See the store's app pages and invoices of one's own (anonymous users too, for app pages)

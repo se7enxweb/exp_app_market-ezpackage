@@ -40,3 +40,23 @@ Every setting with its default is in `settings/appmarket.ini.append.php`; overri
 
 A provider in `Mode=live` is refused while paid sales are off and on a test store; Stripe in test mode refuses any key
 that is not `sk_test_`.
+
+## Which apps a store site lists
+
+The market lists no apps of its own to visitors: an app has its own page (`market/app/<id>`), and the seller dashboard
+lists only the seller's own apps. The lists a visitor browses on appstore.se7enx.com and appstore.exponential.earth
+(Discover, Categories, Downloads, Search) are the pages of exp_app_store. They pass through its display rules,
+`appstore.ini [DisplayRules]`: Exponential extensions only, official status Supported or Approved, the owner-reviewed
+allow list, and no package every installation already has. See exp_app_store's doc/DISPLAY_RULES.md.
+
+The market states its own status like every package should: `extra.exponential.status` in composer.json,
+`'Official status'` (and `'Replaced by'` for a deprecated package) in ezinfo.php, `<status>` in extension.xml.
+
+## Listing requests
+
+`market/listing` is where a signed-in user asks for a package to be listed in the App Store: `vendor/name` and why.
+Each request opens a staff ticket (`[Support] StaffQueue`). The Requests tab of the administration
+(`market/admin/requests`, policy market/admin) lists the requests with what the App Store says of each package now, and
+records the steps: reviewed (type, status, code, tests; the findings in the note), approved (only after the owner
+approved the package and it is on exp_app_store's `ApprovedPackages[]`), refused. The queue is kept in the event record
+(`expmkt_event`, types `listing_request` and `listing_step`); there is no table and no setting of its own.

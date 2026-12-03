@@ -10,7 +10,7 @@
 // moderation of reviews, security reports and strikes, the mail outbox.
 $Module = $Params['Module'];
 $uid = expAppMarketView::userID();
-$tabs = array( 'overview', 'sellers', 'review', 'refunds', 'payouts', 'reviews', 'security', 'mail' );
+$tabs = array( 'overview', 'sellers', 'review', 'requests', 'refunds', 'payouts', 'reviews', 'security', 'mail' );
 $tab = in_array( $Params['Tab'], $tabs, true ) ? $Params['Tab'] : 'overview';
 if ( $_SERVER['REQUEST_METHOD'] === 'POST' )
 {
@@ -111,6 +111,13 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' )
                 $review->moderate( $uid, expAppMarketView::post( 'Decision' ) === 'approve' );
                 expAppMarketView::flash( 'Review moderated.' );
                 break;
+            case 'ListingStep':
+                // a step of a listing request: reviewed (the findings in the note), approved (only after the owner approved
+                // it and the package is on ApprovedPackages[]), refused
+                expAppMarketListing::step( (int) expAppMarketView::post( 'RequestID' ), (string) expAppMarketView::post( 'State' ),
+                                           expAppMarketView::post( 'Note' ), $uid );
+                expAppMarketView::flash( 'Request ' . (int) expAppMarketView::post( 'RequestID' ) . ': ' . (string) expAppMarketView::post( 'State' ) . '.' );
+                break;
         }
     }
     catch ( expAppMarketException $e )
@@ -152,4 +159,15 @@ $data['payouts'] = $payouts;
 $data['last_month'] = gmdate( 'Y-m', strtotime( 'first day of last month', expAppMarket::now() ) );
 $data['security'] = expAppMarketEvent::fetchWhere( array( 'type' => array( array( 'security_open', 'security_fixed', 'strike', 'delist', 'download_flag' ) ) ), null, 0, 100 );
 $data['mail'] = expAppMarketMail::fetchWhere( array(), null, 0, 50 );
+// the listing requests, each with what the App Store says of the package now (when exp_app_store runs here)
+$data['requests'] = array();
+if ( $tab === 'requests' )
+{
+    foreach ( expAppMarketListing::all() as $request )
+    {
+        $request['check'] = in_array( $request['state'], array( 'requested', 'reviewed' ), true ) ? expAppMarketListing::storeCheck( $request['package'] ) : array();
+        $data['requests'][] = $request;
+    }
+}
+$data['counts']['requests'] = count( array_filter( expAppMarketListing::all(), function ( $r ) { return in_array( $r['state'], array( 'requested', 'reviewed' ), true ); } ) );
 return expAppMarketView::page( 'admin/' . $tab, $data, 'App Market', true );

@@ -11,9 +11,11 @@ class exp_app_marketInfo
     {
         return array(
             'Name' => "Exponential App Market",
-            'Version' => "1.0.2",
+            'Version' => "1.0.3",
             'Copyright' => "Copyright (C) 1998 - 2026 Exponential Foundation and 7x. All rights reserved.",
             'License' => "GNU General Public License v2.0 (or any later version)",
+            'Official status' => "Supported",
+            'Replaced by' => "",
             'Info_url' => "https://github.com/se7enxweb/exp_app_market",
         );
     }

@@ -28,6 +28,9 @@
     "extra": {
         "exponential-extension-name": "exp_app_market",
         "ezpublish-legacy-extension-name": "exp_app_market",
-        "installer-name": "exp_app_market"
+        "installer-name": "exp_app_market",
+        "exponential": {
+            "status": "supported"
+        }
     }
 }

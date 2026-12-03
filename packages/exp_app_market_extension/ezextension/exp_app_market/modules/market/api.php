@@ -22,10 +22,17 @@ if ( (string) $Params['Action'] === 'app' && in_array( $_SERVER['REQUEST_METHOD'
     if ( !$app || !in_array( $app->attribute( 'state' ), array( 'listed', 'hidden' ), true ) )
         expAppMarketView::json( array( 'ok' => false, 'error' => 'not sold here' ), 404 );
     $id = (int) $app->attribute( 'id' );
+    // the package's Composer type as the local registry (exp_package_registry) has it, for the App Store's type gate
+    $type = '';
+    if ( class_exists( 'expPackageRegistryPackage' ) && class_exists( 'expPackageRegistrySchema' ) && expPackageRegistrySchema::installed() )
+    {
+        $package = eZPersistentObject::fetchObject( expPackageRegistryPackage::definition(), null, array( 'name' => "$vendor/$name" ), true );
+        $type = $package ? (string) $package->attribute( 'type' ) : '';
+    }
     expAppMarketView::json( array(
         'ok' => true, 'store' => expAppMarket::store(), 'store_url' => expAppMarket::publicURL(),
         'app' => array(
-            'id' => $id, 'package' => (string) $app->attribute( 'package_name' ), 'title' => (string) $app->attribute( 'title' ),
+            'id' => $id, 'package' => (string) $app->attribute( 'package_name' ), 'type' => $type, 'title' => (string) $app->attribute( 'title' ),
             'summary' => (string) $app->attribute( 'summary' ), 'paid' => (bool) $app->isPaid(), 'recurring' => (bool) $app->isRecurring(),
             'pricing_model' => (string) $app->attribute( 'pricing_model' ), 'billing_interval' => (string) $app->attribute( 'billing_interval' ),
             'price_text' => (string) $app->priceText(), 'currency' => (string) $app->attribute( 'currency' ),

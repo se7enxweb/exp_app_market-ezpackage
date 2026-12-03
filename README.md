@@ -9,6 +9,6 @@ Market (paid apps) of the store sites, for sites installed from packages (the se
 - `packages/build.sh`: builds `exp_app_market_extension.ezpkg`, reproducibly (the same commit, the same bytes).
 
 The payload follows the extension: every release of exp_app_market updates this repository in the same step.
-The payload is the v1.0.2 release tag tree of exp_app_market.
+The payload is the v1.0.3 release tag tree of exp_app_market.
 
 License: GNU General Public License v2.0 or later (packages/exp_app_market_extension/documents/LICENCE).
