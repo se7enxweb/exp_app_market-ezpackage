@@ -43,7 +43,7 @@ $ViewList['action'] = array( 'script' => 'action.php', 'functions' => array( 're
 $ViewList['seller'] = array( 'script' => 'seller.php', 'functions' => array( 'sell' ), 'params' => array( 'Tab' ) );
 $ViewList['admin'] = array( 'script' => 'admin.php', 'functions' => array( 'admin' ), 'default_navigation_part' => 'expappmarketnavigationpart',
                             'params' => array( 'Tab' ) );
-$ViewList['api'] = array( 'script' => 'api.php', 'params' => array( 'Action' ) );
+$ViewList['api'] = array( 'script' => 'api.php', 'params' => array( 'Action' ), 'unordered_params' => array( 'vendor' => 'Vendor', 'package' => 'Package' ) );
 $ViewList['registrykeys'] = array( 'script' => 'registrykeys.php', 'params' => array() );
 
 $FunctionList = array();

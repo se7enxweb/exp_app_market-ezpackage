@@ -31,7 +31,7 @@ class expAppMarketMail extends expAppMarketObject
         if ( !filter_var( (string) $to, FILTER_VALIDATE_EMAIL ) )
             return null;
         $mail = new self( array( 'recipient' => (string) $to, 'subject' => mb_substr( (string) $subject, 0, 255 ), 'body' => (string) $body,
-                                 'sensitive' => $sensitive ? 1 : 0, 'state' => 'queued' ) );
+                                 'is_sensitive' => $sensitive ? 1 : 0, 'state' => 'queued' ) );
         $mail->save();
         $transport = strtolower( (string) expAppMarket::setting( 'Mail', 'Transport', 'expqueue' ) );
         if ( $transport === 'expqueue' && class_exists( 'expQueue' ) )
@@ -86,7 +86,7 @@ class expAppMarketMail extends expAppMarketObject
         if ( $ok )
         {
             $this->setAttribute( 'sent', expAppMarket::now() );
-            if ( (int) $this->attribute( 'sensitive' ) )
+            if ( (int) $this->attribute( 'is_sensitive' ) )
                 $this->setAttribute( 'body', '(removed after sending: it held a license key)' );
         }
         $this->save();

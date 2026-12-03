@@ -31,7 +31,11 @@ $key = '';
 $returnTo = '';
 if ( $purchase->attribute( 'state' ) === 'paid' && $token !== '' )
 {
-    if ( (string) $purchase->attribute( 'return_url' ) !== '' )
+    // an Exponential App Store names the place of the token in its address ("{claim}", a view parameter: its views
+    // take no GET parameters); any other site gets it as appmarket_claim and appmarket_store in the query
+    if ( strpos( (string) $purchase->attribute( 'return_url' ), '{claim}' ) !== false )
+        $returnTo = str_replace( '{claim}', rawurlencode( $token ), (string) $purchase->attribute( 'return_url' ) );
+    elseif ( (string) $purchase->attribute( 'return_url' ) !== '' )
         $returnTo = $purchase->attribute( 'return_url' ) . ( strpos( $purchase->attribute( 'return_url' ), '?' ) === false ? '?' : '&' )
                   . http_build_query( array( 'appmarket_claim' => $token, 'appmarket_store' => expAppMarket::publicURL() ) );
     else

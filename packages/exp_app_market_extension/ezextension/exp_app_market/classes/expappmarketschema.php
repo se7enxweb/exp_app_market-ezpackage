@@ -67,7 +67,7 @@ class expAppMarketSchema
             ),
             'expmkt_app' => array(
                 'fields' => array(
-                    'billing_interval' => $varchar( 8 ), 'compat' => $text, 'coupons' => $text, 'created' => $int,
+                    'billing_interval' => $varchar( 8 ), 'bundle' => $text, 'compat' => $text, 'coupons' => $text, 'created' => $int,
                     'currency' => $varchar( 3, 'USD' ), 'description' => $text, 'featured' => $int, 'guarantee' => $text,
                     'hidden_reason' => $varchar( 255 ), 'id' => $auto, 'listed' => $int, 'major_version' => $int,
                     'modified' => $int, 'package_name' => $varchar( 191 ), 'price' => $int, 'pricing_model' => $varchar( 16, 'one_time' ),
@@ -178,8 +178,8 @@ class expAppMarketSchema
             ),
             'expmkt_mail' => array(
                 'fields' => array(
-                    'attempts' => $int, 'body' => $text, 'created' => $int, 'id' => $auto, 'job_id' => $int,
-                    'last_error' => $varchar( 500 ), 'recipient' => $varchar( 255 ), 'sensitive' => $int, 'sent' => $int,
+                    'attempts' => $int, 'body' => $text, 'created' => $int, 'id' => $auto, 'is_sensitive' => $int,
+                    'job_id' => $int, 'last_error' => $varchar( 500 ), 'recipient' => $varchar( 255 ), 'sent' => $int,
                     'state' => $varchar( 16, 'queued' ), 'subject' => $varchar( 255 ),
                 ),
                 'indexes' => array( 'PRIMARY' => $primary, 'expmkt_mail_state' => $index( 'state', 'created' ) ),

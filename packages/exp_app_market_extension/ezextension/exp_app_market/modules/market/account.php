@@ -7,6 +7,10 @@
 
 // The buyer's page on the store: purchases, licenses (lifetime or subscription, state, key prefix), invoices, refund
 // requests, cancel a subscription, a signed download link, the install commands.
+$Module = $Params['Module'];
+// Not signed in: the page that explains the account, with the sign-in; signed in without market/buy: access denied.
+if ( ( $gate = expAppMarketView::gate( $Module, 'buy', 'account' ) ) !== null )
+    return $gate;
 $uid = expAppMarketView::userID();
 $rows = array();
 foreach ( expAppMarketLicense::fetchWhere( array( 'buyer_id' => $uid, 'store' => expAppMarket::store() ), null, 0, 200 ) as $license )

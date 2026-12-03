@@ -1,7 +1,7 @@
 {
     "name": "se7enxweb/exp_app_market",
     "description": "The App Market of Exponential: paid apps on the store sites. One-time, subscription, free with paid support and tiered pricing; Stripe, PayPal and crypto on TRON; invoices in the seller's name; licenses bound to the buyer's account with licensed Composer installs; warranty, money-back and guarantees; refunds, payouts with holdback, partner levels, seller score, verified-buyer reviews.",
-    "type": "ezpublish-legacy-extension",
+    "type": "exponential-extension",
     "keywords": [ "exponential", "exponential-legacy", "extension", "app store", "marketplace", "paid apps", "licenses", "stripe", "paypal", "tron", "payouts" ],
     "homepage": "https://github.com/se7enxweb/exp_app_market",
     "support": {
@@ -17,7 +17,7 @@
         "ext-curl": "*",
         "ext-json": "*",
         "ext-sodium": "*",
-        "se7enxweb/exponential-legacy-installer": "*"
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
     },
     "suggest": {
         "se7enxweb/exp_package_registry": "The registry whose license keys the market issues (same installation, or remote with [Registry] Issuer=remote)",
@@ -26,6 +26,7 @@
         "se7enxweb/exp_app_store": "The App Store of every site: buying from a site's admin claims the key and installs the app"
     },
     "extra": {
+        "exponential-extension-name": "exp_app_market",
         "ezpublish-legacy-extension-name": "exp_app_market",
         "installer-name": "exp_app_market"
     }

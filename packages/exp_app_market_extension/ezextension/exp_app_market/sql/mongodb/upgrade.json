@@ -3,6 +3,10 @@
     "releases": {
         "1.0.0": {
             "indexes": []
+        },
+        "1.0.1": {
+            "comment": "bundles: expmkt_app.bundle (a field, no migration)",
+            "indexes": []
         }
     }
 }

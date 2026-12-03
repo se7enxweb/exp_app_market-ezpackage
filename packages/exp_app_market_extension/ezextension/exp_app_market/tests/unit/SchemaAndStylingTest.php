@@ -11,7 +11,10 @@
 class SchemaAndStylingTest extends PHPUnit\Framework\TestCase
 {
     const RESERVED = array( 'level', 'number', 'comment', 'interval', 'lines', 'key', 'mode', 'user', 'date', 'size', 'order', 'group', 'value', 'values',
-                            'session', 'uid', 'type_', 'resource', 'access', 'file', 'option', 'rows', 'range', 'desc', 'index', 'limit', 'offset', 'table' );
+                            'session', 'uid', 'type_', 'resource', 'access', 'file', 'option', 'rows', 'range', 'desc', 'index', 'limit', 'offset', 'table',
+                            // MariaDB and MySQL: 'sensitive' broke CREATE TABLE expmkt_mail on the first live install (2026-12-01)
+                            'sensitive', 'accessible', 'condition', 'current_user', 'delayed', 'leave', 'lock', 'match', 'purge', 'read',
+                            'release', 'require', 'return', 'signal', 'specific', 'usage', 'write', 'window', 'row', 'rank', 'over' );
 
     private static function ext()
     {

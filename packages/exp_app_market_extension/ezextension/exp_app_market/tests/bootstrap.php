@@ -26,7 +26,7 @@ $checkout = dirname( __DIR__ );
 foreach ( array( 'expappmarket', 'expappmarketexception', 'expappmarketmoney', 'expappmarketsplit', 'expappmarkettax', 'expappmarketpricing',
                  'expappmarketsignedurl', 'expappmarketscore', 'expappmarkethttp', 'expappmarketpaymentprovider', 'expappmarketstripe',
                  'expappmarketpaypal', 'expappmarkettronpay', 'expappmarketschema', 'expappmarketobject', 'expappmarketrefund',
-                 'expappmarketpayout', 'expappmarketissuer', 'expappmarketpartner' ) as $file )
+                 'expappmarketpayout', 'expappmarketissuer', 'expappmarketpartner', 'expappmarketapp' ) as $file )
 {
     require_once $checkout . '/classes/' . $file . '.php';
 }

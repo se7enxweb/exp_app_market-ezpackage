@@ -35,6 +35,7 @@ CREATE  INDEX expmkt_seller_state ON expmkt_seller  ( store, state );
 CREATE  UNIQUE INDEX expmkt_seller_user ON expmkt_seller  ( store, user_id );
 CREATE TABLE expmkt_app (
   billing_interval varchar(8) NOT NULL DEFAULT '',
+  bundle longtext,
   compat longtext,
   coupons longtext,
   created INTEGER(11) NOT NULL DEFAULT '0',
@@ -272,10 +273,10 @@ CREATE TABLE expmkt_mail (
   body longtext,
   created INTEGER(11) NOT NULL DEFAULT '0',
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  is_sensitive INTEGER(11) NOT NULL DEFAULT '0',
   job_id INTEGER(11) NOT NULL DEFAULT '0',
   last_error varchar(500) NOT NULL DEFAULT '',
   recipient varchar(255) NOT NULL DEFAULT '',
-  sensitive INTEGER(11) NOT NULL DEFAULT '0',
   sent INTEGER(11) NOT NULL DEFAULT '0',
   state varchar(16) NOT NULL DEFAULT 'queued',
   subject varchar(255) NOT NULL DEFAULT ''

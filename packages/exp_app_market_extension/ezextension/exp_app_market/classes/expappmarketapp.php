@@ -25,7 +25,7 @@ class expAppMarketApp extends expAppMarketObject
         return self::tableDefinition( 'expmkt_app', __CLASS__, array( 'function_attributes' => array(
             'seller' => 'seller', 'on_sale' => 'onSale', 'quote' => 'quote', 'compat_list' => 'compat', 'tier_list' => 'tiers',
             'is_paid' => 'isPaid', 'is_recurring' => 'isRecurring', 'price_text' => 'priceText', 'review_counts' => 'reviewCounts',
-            'quality' => 'quality', 'guarantee_list' => 'guarantees' ) ) );
+            'quality' => 'quality', 'guarantee_list' => 'guarantees', 'bundle_list' => 'bundle' ) ) );
     }
 
     /** @return expAppMarketApp|null */
@@ -91,6 +91,29 @@ class expAppMarketApp extends expAppMarketObject
     public function compat()
     {
         return $this->json( 'compat' );
+    }
+
+    /**
+     * A bundle (promotion 24): the other packages one purchase of this app opens, besides its own package (expmkt_app.bundle,
+     * a JSON list of vendor/name). The license key covers all of them; each is installed on its own.
+     * @return string[]
+     */
+    public function bundle()
+    {
+        $out = array();
+        foreach ( $this->json( 'bundle' ) as $name )
+        {
+            $name = strtolower( trim( (string) $name ) );
+            if ( preg_match( '#^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9]([_.-]?[a-z0-9]+)*$#', $name ) && $name !== strtolower( (string) $this->attribute( 'package_name' ) ) )
+                $out[$name] = $name;
+        }
+        return array_values( $out );
+    }
+
+    /** @return string[] every package a license of this app opens: its own first, then the bundle */
+    public function licensedPackages()
+    {
+        return array_merge( array( strtolower( (string) $this->attribute( 'package_name' ) ) ), $this->bundle() );
     }
 
     /** @return bool whether a buyer can buy now */

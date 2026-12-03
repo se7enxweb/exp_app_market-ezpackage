@@ -9,6 +9,9 @@
 // (commercial fields), sales, payouts, refunds to answer, reviews to reply to, profile (legal data, payout account,
 // tax rules, seller agreement).
 $Module = $Params['Module'];
+// Not signed in: the page that explains the seller area and how to become a seller; signed in without market/sell: denied.
+if ( ( $gate = expAppMarketView::gate( $Module, 'sell', 'seller' ) ) !== null )
+    return $gate;
 $uid = expAppMarketView::userID();
 $tab = in_array( $Params['Tab'], array( 'overview', 'apps', 'sales', 'payouts', 'refunds', 'reviews', 'profile' ), true ) ? $Params['Tab'] : 'overview';
 $seller = expAppMarketSeller::fetchByUser( $uid );

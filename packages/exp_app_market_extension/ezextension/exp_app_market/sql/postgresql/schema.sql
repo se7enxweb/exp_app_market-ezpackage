@@ -48,6 +48,7 @@ CREATE SEQUENCE IF NOT EXISTS expmkt_app_id_seq
   CACHE 1;
 CREATE TABLE IF NOT EXISTS expmkt_app (
   billing_interval character varying(8) DEFAULT ''::character varying NOT NULL,
+  bundle text,
   compat text,
   coupons text,
   created integer DEFAULT 0 NOT NULL,
@@ -341,10 +342,10 @@ CREATE TABLE IF NOT EXISTS expmkt_mail (
   body text,
   created integer DEFAULT 0 NOT NULL,
   id integer DEFAULT nextval('expmkt_mail_id_seq'::text) NOT NULL,
+  is_sensitive integer DEFAULT 0 NOT NULL,
   job_id integer DEFAULT 0 NOT NULL,
   last_error character varying(500) DEFAULT ''::character varying NOT NULL,
   recipient character varying(255) DEFAULT ''::character varying NOT NULL,
-  sensitive integer DEFAULT 0 NOT NULL,
   sent integer DEFAULT 0 NOT NULL,
   state character varying(16) DEFAULT 'queued'::character varying NOT NULL,
   subject character varying(255) DEFAULT ''::character varying NOT NULL

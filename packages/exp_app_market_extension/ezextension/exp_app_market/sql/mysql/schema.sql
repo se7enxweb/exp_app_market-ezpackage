@@ -36,6 +36,7 @@ CREATE TABLE expmkt_seller (
 
 CREATE TABLE expmkt_app (
   billing_interval varchar(8) NOT NULL DEFAULT '',
+  bundle longtext,
   compat longtext,
   coupons longtext,
   created int(11) NOT NULL DEFAULT '0',
@@ -281,10 +282,10 @@ CREATE TABLE expmkt_mail (
   body longtext,
   created int(11) NOT NULL DEFAULT '0',
   id int(11) NOT NULL AUTO_INCREMENT,
+  is_sensitive int(11) NOT NULL DEFAULT '0',
   job_id int(11) NOT NULL DEFAULT '0',
   last_error varchar(500) NOT NULL DEFAULT '',
   recipient varchar(255) NOT NULL DEFAULT '',
-  sensitive int(11) NOT NULL DEFAULT '0',
   sent int(11) NOT NULL DEFAULT '0',
   state varchar(16) NOT NULL DEFAULT 'queued',
   subject varchar(255) NOT NULL DEFAULT '',

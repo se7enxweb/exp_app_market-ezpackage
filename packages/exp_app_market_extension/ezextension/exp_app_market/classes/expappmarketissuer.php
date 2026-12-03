@@ -67,7 +67,8 @@ class expAppMarketLocalIssuer extends expAppMarketIssuer
     public function create( $packageName, $userID, $expires, $label )
     {
         $this->assertRegistry();
-        list( $row, $key ) = expPackageRegistryLicenseKey::create( array( $packageName ), $label, (int) $userID, (int) $expires );
+        // a bundle names several packages, comma separated: each becomes part of the key's scope
+        list( $row, $key ) = expPackageRegistryLicenseKey::create( explode( ',', (string) $packageName ), $label, (int) $userID, (int) $expires );
         return array( 'ref' => (string) $row->attribute( 'id' ), 'prefix' => (string) $row->attribute( 'key_prefix' ), 'key' => $key, 'registry' => self::host() );
     }
 

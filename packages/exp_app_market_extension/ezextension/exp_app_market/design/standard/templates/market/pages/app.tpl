@@ -30,6 +30,14 @@
     </section>
     {/if}
 
+    {if $app.bundle_list|count}
+    <section class="expmkt-card">
+        <h2 class="expmkt-h2">{'A bundle: one license for'|i18n( 'extension/exp_app_market' )}</h2>
+        <ul class="expmkt-list"><li><code>{$app.package_name|wash}</code></li>{foreach $app.bundle_list as $b}<li><code>{$b|wash}</code></li>{/foreach}</ul>
+        <p class="expmkt-muted">{'The license key opens every package of the bundle; each installs on its own.'|i18n( 'extension/exp_app_market' )}</p>
+    </section>
+    {/if}
+
     <section class="expmkt-card">
         <h2 class="expmkt-h2">{'Warranty, support and guarantees'|i18n( 'extension/exp_app_market' )}</h2>
         <ul class="expmkt-list">{foreach $guarantees as $g}<li>{$g|wash}</li>{/foreach}</ul>

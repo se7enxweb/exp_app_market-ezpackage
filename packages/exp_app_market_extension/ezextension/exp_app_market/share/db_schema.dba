@@ -14,6 +14,11 @@ $schema = array (
         'not_null' => '1',
         'default' => '',
       ),
+      'bundle' => 
+      array (
+        'type' => 'longtext',
+        'default' => false,
+      ),
       'compat' => 
       array (
         'type' => 'longtext',
@@ -784,6 +789,13 @@ $schema = array (
         'type' => 'auto_increment',
         'default' => false,
       ),
+      'is_sensitive' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
       'job_id' => 
       array (
         'length' => 11,
@@ -804,13 +816,6 @@ $schema = array (
         'type' => 'varchar',
         'not_null' => '1',
         'default' => '',
-      ),
-      'sensitive' => 
-      array (
-        'length' => 11,
-        'type' => 'int',
-        'not_null' => '1',
-        'default' => 0,
       ),
       'sent' => 
       array (

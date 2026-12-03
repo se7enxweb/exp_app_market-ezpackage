@@ -51,6 +51,10 @@ Levels[professional]=Professional
 Levels[silver]=Silver
 Levels[gold]=Gold
 Levels[platinum]=Platinum
+# The partner program's page per store: the seller area's sign-in page links to it ("become a seller")
+ProgramURL[]
+ProgramURL[exponential]=https://exponential.earth/partner
+ProgramURL[se7enx]=https://se7enx.com/partner
 # manual: staff confirm the level and its end from the subscription; remote: RemoteURL answers (signed, PartnerSecret)
 Source=manual
 RemoteURL=

@@ -3,3 +3,6 @@
 -- come from schema.sql). Never edit a released statement; add the next release's below it.
 
 -- 1.0.0: the first schema; nothing to upgrade.
+
+-- 1.0.1: bundles: expmkt_app.bundle, the other packages a purchase of the app opens (JSON list)
+ALTER TABLE expmkt_app ADD bundle text;

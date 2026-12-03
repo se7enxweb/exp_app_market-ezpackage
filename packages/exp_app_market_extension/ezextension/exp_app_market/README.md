@@ -45,6 +45,8 @@ to browse and install; the registry is [exp_package_registry](https://github.com
 | [doc/TESTING.md](doc/TESTING.md) | the unit tests and the end-to-end test on a throwaway store |
 | [doc/LAUNCH.md](doc/LAUNCH.md) | what must happen before paid sales go live |
 | [doc/SELLER_HANDBOOK.md](doc/SELLER_HANDBOOK.md) | the seller handbook |
+| [doc/seller-guide.md](doc/seller-guide.md) | the seller handbook in short (German: [doc/ger-de/seller-guide.md](doc/ger-de/seller-guide.md)) |
+| [doc/licensing.md](doc/licensing.md) | how license keys work, licensed installs with COMPOSER_AUTH (German: [doc/ger-de/licensing.md](doc/ger-de/licensing.md)) |
 | [doc/CHANGELOG.md](doc/CHANGELOG.md) | changes |
 
 ## License

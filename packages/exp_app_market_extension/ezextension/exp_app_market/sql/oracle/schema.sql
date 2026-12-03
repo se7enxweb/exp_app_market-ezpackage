@@ -55,6 +55,7 @@ END;
 /
 CREATE TABLE expmkt_app (
   billing_interval VARCHAR2(8),
+  bundle CLOB,
   compat CLOB,
   coupons CLOB,
   created INTEGER DEFAULT 0 NOT NULL,
@@ -404,10 +405,10 @@ CREATE TABLE expmkt_mail (
   body CLOB,
   created INTEGER DEFAULT 0 NOT NULL,
   id INTEGER NOT NULL,
+  is_sensitive INTEGER DEFAULT 0 NOT NULL,
   job_id INTEGER DEFAULT 0 NOT NULL,
   last_error VARCHAR2(500),
   recipient VARCHAR2(255),
-  sensitive INTEGER DEFAULT 0 NOT NULL,
   sent INTEGER DEFAULT 0 NOT NULL,
   state VARCHAR2(16) DEFAULT 'queued',
   subject VARCHAR2(255),

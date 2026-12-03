@@ -24,8 +24,8 @@ class expAppMarketCommand
                            '[legal-name:][address:][country:][email:][tax-id:][payout-method:][payout-account:][verified][terms:][level:][until:][state:][tax-rules:]',
                            array( 'level' => 'the active partner level (from the partner subscription)', 'until' => 'the end of the partner subscription',
                                   'verified' => 'the payout account is verified', 'terms' => 'the version of the seller agreement accepted' ) ),
-        'app' => array( 'Lists an app: app <vendor/name> --seller=<user id> [--title=] [--summary=] [--model=one_time|subscription|free_support|tiers] [--price=99.00] [--currency=USD] [--interval=month|year] [--tiers=<json>] [--warranty=90] [--support=] [--support-hours=48] [--security=14] [--upgrade=free|discount|full] [--major=1] [--compat=<json>] [--private] [--state=draft|review|listed|hidden] [--reviewed=<version>]',
-                        '[seller:][title:][summary:][model:][price:][currency:][interval:][tiers:][warranty:][support:][support-hours:][security:][upgrade:][major:][compat:][private][state:][reviewed:][trial:]',
+        'app' => array( 'Lists an app: app <vendor/name> --seller=<user id> [--title=] [--summary=] [--model=one_time|subscription|free_support|tiers] [--price=99.00] [--currency=USD] [--interval=month|year] [--tiers=<json>] [--warranty=90] [--support=] [--support-hours=48] [--security=14] [--upgrade=free|discount|full] [--major=1] [--compat=<json>] [--bundle=<vendor/name,...>] [--private] [--state=draft|review|listed|hidden] [--reviewed=<version>]',
+                        '[seller:][title:][summary:][model:][price:][currency:][interval:][tiers:][warranty:][support:][support-hours:][security:][upgrade:][major:][compat:][bundle:][private][state:][reviewed:][trial:]',
                         array( 'reviewed' => 'record the 7x review of a version (approved)' ) ),
         'refund-sent' => array( 'Records the transaction of a crypto refund the operator sent: refund-sent <refund id> <transaction id>', '', array() ),
         'security' => array( 'Security reports: security open <app id> --note=<text> | security fixed <report id> --version=<version>', '[note:][version:]', array() ),
@@ -268,6 +268,8 @@ class expAppMarketCommand
             $app->setAttribute( 'price', expAppMarketMoney::parse( $this->opt( 'price' ), $currency ) );
         if ( $this->opt( 'private' ) )
             $app->setAttribute( 'private_source', 1 );
+        if ( $this->opt( 'bundle' ) !== null )
+            $app->setJSON( 'bundle', array_values( array_filter( array_map( 'trim', explode( ',', strtolower( (string) $this->opt( 'bundle' ) ) ) ), 'strlen' ) ) );
         if ( $this->opt( 'reviewed' ) )
         {
             $app->setAttribute( 'review_state', 'approved' );

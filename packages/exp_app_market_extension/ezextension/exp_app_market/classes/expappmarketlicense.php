@@ -74,7 +74,8 @@ class expAppMarketLicense extends expAppMarketObject
             $maxMajor = max( 1, (int) $app->attribute( 'major_version' ) );
         $buyer = (int) $purchase->attribute( 'buyer_id' );
         $issuer = expAppMarketIssuer::instance();
-        $key = $issuer->create( (string) $app->attribute( 'package_name' ), $buyer, $recurring ? (int) $periodEnd : 0,
+        // one key for the app's package and, for a bundle, every package it includes (a comma list: the registry's scope)
+        $key = $issuer->create( implode( ',', $app->licensedPackages() ), $buyer, $recurring ? (int) $periodEnd : 0,
                                 expAppMarket::store() . ' purchase ' . (int) $purchase->attribute( 'id' ) );
         $license = new self( array(
             'store' => expAppMarket::store(),
