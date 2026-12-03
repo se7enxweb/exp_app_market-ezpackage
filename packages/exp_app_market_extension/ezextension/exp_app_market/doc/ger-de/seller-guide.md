@@ -22,11 +22,20 @@ English: [../seller-guide.md](../seller-guide.md).
   behalten ihre Lizenzen, Updates und Garantien. Nach Vereinbarung kann das Store-Team die Partnervoraussetzung für
   einen Verkäufer aufheben; das Dashboard zeigt dann neben der Stufe „not required for you".
 - **Verkäuferbedingungen.** Füllen Sie im Verkäufer-Dashboard Ihr Profil aus (`market/seller/profile`): Ihren
-  rechtlichen Namen und Ihre Anschrift (sie stehen auf Ihren Rechnungen), Ihre Steuernummer, eine E-Mail-Adresse für
-  Verkäufe und Erstattungen, Ihr Auszahlungskonto (eine PayPal-E-Mail-Adresse oder ein verbundenes Stripe-Konto
-  `acct_...`), Ihre Steuerregeln pro Land, und akzeptieren Sie die Verkäufervereinbarung. Der Store prüft das
-  Auszahlungskonto vor der ersten Auszahlung und nach jeder Änderung erneut. Solange das Profil unvollständig ist, nennt
-  das Dashboard, was fehlt („Before you can sell").
+  rechtlichen Namen und Ihre Anschrift (sie stehen auf Ihren Rechnungen), Ihr Land, Ihre Steuernummer, eine
+  E-Mail-Adresse für Verkäufe und Erstattungen, eine Support-E-Mail-Adresse für Ihre Käufer, und akzeptieren Sie die
+  Verkäufervereinbarung. Drücken Sie dann **Connect Stripe**: Stripe fragt Bankkonto und Identität auf seiner eigenen
+  Seite ab, und Ihr Auszahlungskonto gilt als geprüft, sobald Stripe es bestätigt (ohne Schritt des Stores). PayPal ist
+  stattdessen möglich (der Store prüft die Adresse). Solange das Profil unvollständig ist, nennt das Dashboard, was fehlt
+  („Before you can sell").
+- **Die Steuerregeln entstehen aus Ihrem Land**: Ihre inländische Umsatzsteuer für Käufer Ihres Landes, das
+  Reverse-Charge-Verfahren für Unternehmen im übrigen EU-Ausland (ihre USt-IdNr. wird an der Kasse in VIES geprüft), die
+  Umsatzsteuer des Käuferlandes für Verbraucher in der EU (One-Stop-Shop), keine Steuer anderswo. Ändern Sie sie nur auf
+  Rat Ihres Steuerberaters (das JSON unter „Tax rules" im Profil; siehe MONEY.md der Erweiterung).
+- **Eine Einladung des Stores.** Hat der Store ein Verkäuferprofil für Sie vorbereitet (eine App in Ihrem Namen), sendet
+  er Ihnen einen Einladungslink: öffnen, Konto anlegen oder anmelden, und das Profil gehört Ihnen. Der Link gilt einmal
+  und 14 Tage. Trägt der Store Ihre Verkäufe in der Zwischenzeit, bleibt Ihre App im Verkauf, während Sie das Profil
+  vervollständigen; Ihre Verkäufe werden für Sie verbucht und ausgezahlt, sobald Stripe verbunden ist.
 
 ## 2. Eine App anbieten
 
@@ -108,7 +117,7 @@ Monat einbehalten. Einzelheiten: [MONEY.md](../MONEY.md) (Englisch).
 | Payouts | je Monat: brutto, Gebühren, Provision, Erstattungen, netto, einbehalten, freigegeben, zahlbar, Status, die Provisionsrechnung |
 | Refunds | Erstattungsanfragen, die Sie innerhalb von 3 Tagen beantworten |
 | Reviews | Rezensionen verifizierter Käufer und der Community, und Ihre Antworten |
-| Profile | rechtlicher Name, Anschrift, Steuernummer, Auszahlungskonto, Steuerregeln, die Verkäufervereinbarung |
+| Profile | rechtlicher Name, Anschrift und Land, Steuernummer, E-Mail für Verkäufe und Support, die Verkäufervereinbarung, Connect Stripe, die aus Ihrem Land erstellten Steuerregeln |
 
 ## 8. Die Verkäuferseite der Registry
 

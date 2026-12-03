@@ -7,6 +7,10 @@
         "1.0.1": {
             "comment": "bundles: expmkt_app.bundle; a seller's own commission and the partner waiver: expmkt_seller.commission_override, commission_set, partner_waived (fields, no migration; a missing field reads as 0)",
             "indexes": []
+        },
+        "1.0.2": {
+            "comment": "the seller's invite, the store's backing, the support address and the Stripe Connect state: expmkt_seller.invite_hash, invite_expires, provisional, support_email, stripe_state, stripe_checked; the German text and screenshots of an app: expmkt_app.summary_de, description_de, screenshots (fields, no migration); the new collection expmkt_vatcheck with its index comes from schema.json",
+            "indexes": []
         }
     }
 }

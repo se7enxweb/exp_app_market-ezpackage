@@ -19,7 +19,7 @@ if ( !empty( $Params['Return'] ) )
         $return = $decoded;
 }
 $providers = array();
-foreach ( expAppMarketPaymentProvider::enabledList() as $name => $provider )
+foreach ( expAppMarketPaymentProvider::usableList() as $name => $provider )
     if ( !$app->isRecurring() || $provider->supportsAutoRenew() || !(int) $app->attribute( 'trial_days' ) )
         $providers[] = array( 'name' => $name, 'label' => $provider->label(), 'test' => !$provider->isLive(), 'renews' => $provider->supportsAutoRenew() );
 $currency = (string) $app->attribute( 'currency' );

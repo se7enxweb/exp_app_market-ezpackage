@@ -52,10 +52,33 @@ works on drafts too. The fee is the provider's `FeePercent`/`FeeFixed` estimate 
 
 ## Tax
 
-The seller enters rules per country (`{"DE": {"rate": 19, "label": "USt."}, "EU": {"rate": 0, "label": "Reverse
-charge", "business_only": true}, "*": {"rate": 0}}`). The buyer's country picks the rule, then the EU group, then `*`;
-`business_only` applies only with a VAT id; `inclusive` when the price contains the tax. The tax is added at checkout
-and printed on the invoice.
+The rules are the seller's, per country. A key holds one rule or a list tried in order:
+
+    {"DE": {"rate": 19, "label": "VAT"},
+     "EU": [{"rate": 0, "label": "Reverse charge", "business_only": true},
+            {"rate": "buyer", "label": "VAT"}],
+     "*":  {"rate": 0, "label": ""}}
+
+The buyer's country picks the key, then the EU group, then `*`; within a key the first rule that fits wins.
+`business_only` applies only to a business buyer; `"buyer"` is the standard VAT rate of the buyer's country (the EU
+one-stop shop, OSS; `[Tax] StandardRate[<country>]` overrides the store's table); `inclusive` when the price contains
+the tax. The tax is added at checkout and printed on the invoice.
+
+**Defaults.** A seller does not need to write rules: the store makes them from the seller's country (the example above
+is a German seller's) and makes them again when the country changes, as long as the seller did not write own rules.
+Domestic VAT applies to every buyer of the seller's own country (businesses too), EU businesses elsewhere get the
+reverse charge, EU consumers pay the VAT of their country, everyone else pays no tax. A seller outside the EU gets no
+domestic rule (US sales tax is not handled), but the EU rules (non-Union OSS). Without a country yet, the EU rules
+apply. Rules of 1.0.1 (one rule per key) read as before.
+
+**VIES.** An EU buyer is a business only with a VAT id the EU's VIES confirms at checkout; an id VIES does not know
+stops the checkout ("correct it, or leave it empty to buy as a consumer"). The answers are kept in expmkt_vatcheck
+(valid ids 30 days, unknown ids 24 hours, `[Vies] ValidDays`, `InvalidHours`). **VIES down: fail-open with a record.**
+When VIES or the member state's service does not answer, an id of the right form is accepted as a business id so no
+buyer is kept from paying by an outage; the case is written to the event record (`vies_unavailable`) and the log, the
+answer is kept only 60 minutes (`UncheckedMinutes`), and the tax line reads "Reverse charge (VAT id not yet confirmed
+by VIES)" so staff can check it later. `[Vies] FailOpen=disabled` refuses such a checkout instead. Ids outside the EU
+are not checked (VIES knows only EU ids).
 
 ## Invoices
 
@@ -75,10 +98,14 @@ refund revokes the license.
 
 What is automatic and what is manual with Stripe Connect: the payout of a ready month is a Stripe transfer
 (`POST /v1/transfers`, `destination` = the seller's connected account `acct_...`) from the store's Stripe balance, made by
-`payouts <YYYY-MM> --pay` or the admin page. The store does not onboard the seller's account and does not ask Stripe
-about it: the seller connects their Stripe account to the store's platform account (Stripe Connect, outside the store),
-enters the `acct_...` in the profile, and store staff tick "payout verified" after checking the account in the Stripe
-dashboard. A payout is refused while the account is not verified, and a changed account must be verified again.
+`payouts <YYYY-MM> --pay` or the admin page. The seller connects the account from the profile ("Connect Stripe"): the
+market opens an Express connected account in the seller's country (the "recipient" service agreement when that is not
+the platform's country, as Stripe requires for cross-border payouts), sends the seller to Stripe's hosted onboarding
+(Account Link) and, on the return, reads the account: the payout account is verified when Stripe can pay it out
+(`payouts_enabled` and the `transfers` capability active), with no staff step. The daily run asks Stripe again for
+accounts not verified yet, and `account.updated` events do the same when the platform sends them to the market's
+webhook. A payout is refused while the account is not verified; sales made before are kept and paid with the first
+payout after it. PayPal payouts are verified by store staff ("payout verified").
 
 `./console ext:exp_app_market:payouts <YYYY-MM>` per seller and currency: gross, fees, tax, commission, refunds (the
 seller's share given back in that month), net, the holdback (10 %, held 30 days after the month), holdbacks of earlier

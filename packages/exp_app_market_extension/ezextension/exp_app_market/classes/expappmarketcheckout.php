@@ -61,7 +61,12 @@ class expAppMarketCheckout
                                                           'coupon_used' => $used ) + ( $upgradeFrom !== null ? array( 'upgrade_from_major' => $upgradeFrom ) : array() ) );
         if ( $quote['price'] <= 0 )
             throw new expAppMarketException( 'Nothing to pay: this is free for you.', 409 );
-        $tax = expAppMarketTax::apply( $quote['price'], $seller->taxRules(), $country, (string) ( $o['vat_id'] ?? '' ) );
+        // an EU VAT id counts only when VIES confirms it (or VIES is down: fail-open, recorded)
+        $vies = expAppMarketVies::check( (string) ( $o['vat_id'] ?? '' ), $country );
+        if ( !$vies['business'] && $vies['message'] !== '' )
+            throw new expAppMarketException( $vies['message'] );
+        $o['vat_id'] = $vies['business'] ? $vies['id'] : '';
+        $tax = self::taxFor( $quote['price'], $seller, $country, $vies );
         $currency = (string) $app->attribute( 'currency' );
         if ( $quote['recurring'] && !$provider->supportsAutoRenew() && $quote['trial_days'] )
             throw new expAppMarketException( 'A free trial needs a payment method that renews (card or PayPal).', 409 );
@@ -110,7 +115,8 @@ class expAppMarketCheckout
         if ( !preg_match( '/^[A-Z]{2}$/', $country ) )
             throw new expAppMarketException( 'Name the buyer\'s country (two letters).' );
         $quote = expAppMarketPricing::quote( $app->pricingRow(), array( 'tier' => (string) ( $o['tier'] ?? '' ), 'coupon' => (string) ( $o['coupon'] ?? '' ) ) );
-        $tax = expAppMarketTax::apply( $quote['price'], $seller->taxRules(), $country, (string) ( $o['vat_id'] ?? '' ) );
+        $vies = expAppMarketVies::check( (string) ( $o['vat_id'] ?? '' ), $country );
+        $tax = self::taxFor( $quote['price'], $seller, $country, $vies );
         if ( isset( $o['fee'] ) && $o['fee'] !== null && $o['fee'] !== '' )
             $fee = (int) $o['fee'];
         else
@@ -125,11 +131,26 @@ class expAppMarketCheckout
             }
         }
         $split = expAppMarketSplit::compute( $tax['gross'], $fee, $tax['tax'], $seller->commissionRate() );
-        return array( 'price' => $tax['net'], 'discount' => $quote['discount'], 'tax' => $tax['tax'], 'tax_label' => $tax['label'],
+        return array( 'vies' => $vies['state'], 'business' => $vies['business'], 'vies_message' => $vies['message'],
+                      'price' => $tax['net'], 'discount' => $quote['discount'], 'tax' => $tax['tax'], 'tax_label' => $tax['label'],
                       'tax_rate' => $tax['rate'], 'gross' => $tax['gross'], 'currency' => (string) $app->attribute( 'currency' ),
                       'fee' => $split['fee'], 'base' => $split['base'], 'commission' => $split['commission'], 'commission_rate' => $split['commission_rate'],
                       'seller_net' => $split['seller_net'], 'seller_tax_share' => $split['seller_net'] - $split['base'] + $split['commission'],
                       'recurring' => $quote['recurring'], 'interval' => $quote['interval'] );
+    }
+
+    /**
+     * The seller's tax for a buyer: the buyer is a business only with a VAT id VIES confirmed (or one VIES could not
+     * check: fail-open, the label says so); every other buyer is taxed as a consumer.
+     * @param array $vies expAppMarketVies::check()
+     * @return array expAppMarketTax::apply()
+     */
+    public static function taxFor( $price, expAppMarketSeller $seller, $country, array $vies )
+    {
+        $tax = expAppMarketTax::apply( $price, $seller->taxRules(), $country, $vies['business'] ? $vies['id'] : '' );
+        if ( $vies['state'] === 'unchecked' && $vies['business'] && $tax['label'] !== '' )
+            $tax['label'] = mb_substr( $tax['label'] . ' (VAT id not yet confirmed by VIES)', 0, 64 );
+        return $tax;
     }
 
     /** @return int the id of a temporary order of the kernel shop for the purchase (0 when the shop is not there) */
@@ -431,6 +452,12 @@ class expAppMarketCheckout
                 return self::subscriptionEnded( $event ) ? 'subscription ended' : 'unknown subscription';
             case 'refunded':
                 return 'refund noted';
+            case 'account_updated':
+                $seller = $event['ref'] !== '' ? expAppMarketSeller::fetchOne( array( 'store' => expAppMarket::store(), 'payout_method' => 'stripe', 'payout_account' => (string) $event['ref'] ) ) : null;
+                if ( !$seller )
+                    return 'unknown connected account';
+                $seller->applyStripeStatus( $event['account'] );
+                return 'seller ' . (int) $seller->attribute( 'id' ) . ' Stripe ' . $event['account']['state'];
         }
         return 'ignored';
     }
@@ -469,6 +496,22 @@ class expAppMarketCheckout
         }
         $out['escalated'] = expAppMarketRefund::escalateDue();
         $out['partner'] = expAppMarketPartner::check();
+        // connected Stripe accounts not verified yet: ask Stripe again (Stripe's checks can take days)
+        $out['stripe_checked'] = 0;
+        foreach ( expAppMarketSeller::fetchWhere( array( 'store' => expAppMarket::store(), 'payout_method' => 'stripe', 'payout_verified' => 0 ), null, 0, 200 ) as $seller )
+        {
+            if ( !preg_match( '/^acct_/', (string) $seller->attribute( 'payout_account' ) ) )
+                continue;
+            try
+            {
+                $seller->applyStripeStatus( expAppMarketPaymentProvider::get( 'stripe' )->connectStatus( (string) $seller->attribute( 'payout_account' ) ) );
+                $out['stripe_checked']++;
+            }
+            catch ( expAppMarketException $e )
+            {
+                eZDebug::writeWarning( 'exp_app_market: Stripe check of seller ' . (int) $seller->attribute( 'id' ) . ': ' . $e->getMessage(), __METHOD__ );
+            }
+        }
         $out['delisted'] = self::securityDeadlines();
         foreach ( expAppMarketPurchase::fetchWhere( array( 'provider' => 'tron', 'state' => 'pending', 'created' => array( '>', $now - 7 * 86400 ) ), null, 0, 200 ) as $purchase )
         {

@@ -35,7 +35,7 @@ class SchemaAndStylingTest extends PHPUnit\Framework\TestCase
             foreach ( array_keys( $def['indexes'] ) as $index )
                 $this->assertLessThanOrEqual( 30, strlen( $index ), "$table index $index" );
         }
-        $this->assertCount( 12, expAppMarketSchema::tables() );
+        $this->assertCount( 13, expAppMarketSchema::tables() );
     }
 
     public function testGeneratedFilesMatchTheDefinition()

@@ -83,6 +83,32 @@ abstract class expAppMarketPaymentProvider
         return expAppMarket::enabled( 'Provider_' . $this->name, 'Enabled' );
     }
 
+    /**
+     * @return bool whether the store has what the provider needs to take a payment (its keys, its address); a provider
+     *              that is enabled but not configured is not offered at checkout
+     */
+    public function isConfigured()
+    {
+        switch ( $this->name )
+        {
+            case 'paypal':
+                return $this->secretValue( 'ClientIDSecret' ) !== '' && $this->secretValue( 'ClientSecretSecret' ) !== '';
+            case 'tron':
+                return trim( (string) $this->setting( 'Address', '' ) ) !== '';
+        }
+        return true;
+    }
+
+    /** @return expAppMarketPaymentProvider[] the providers a buyer can pay with now: enabled and configured */
+    public static function usableList()
+    {
+        $out = array();
+        foreach ( self::enabledList() as $name => $provider )
+            if ( $provider->isConfigured() )
+                $out[$name] = $provider;
+        return $out;
+    }
+
     public function isLive()
     {
         return strtolower( (string) $this->setting( 'Mode', 'test' ) ) === 'live';

@@ -1,4 +1,4 @@
--- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_event (postgresql).
+-- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_vatcheck, expmkt_event (postgresql).
 -- Generated from expAppMarketSchema::definition() by bin/php/install-schema.php --write-files with the kernel's
 -- schema handler; ./console ext:exp_app_market:install-schema creates the same tables in a running installation.
 
@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS expmkt_seller (
   email character varying(255) DEFAULT ''::character varying NOT NULL,
   holdback_percent integer DEFAULT 0 NOT NULL,
   id integer DEFAULT nextval('expmkt_seller_id_seq'::text) NOT NULL,
+  invite_expires integer DEFAULT 0 NOT NULL,
+  invite_hash character varying(64) DEFAULT ''::character varying NOT NULL,
   invoice_prefix character varying(16) DEFAULT ''::character varying NOT NULL,
   invoice_seq integer DEFAULT 0 NOT NULL,
   legal_name character varying(255) DEFAULT ''::character varying NOT NULL,
@@ -28,11 +30,15 @@ CREATE TABLE IF NOT EXISTS expmkt_seller (
   payout_account character varying(255) DEFAULT ''::character varying NOT NULL,
   payout_method character varying(16) DEFAULT ''::character varying NOT NULL,
   payout_verified integer DEFAULT 0 NOT NULL,
+  provisional integer DEFAULT 0 NOT NULL,
   score integer DEFAULT 0 NOT NULL,
   score_data text,
   state character varying(16) DEFAULT 'pending'::character varying NOT NULL,
   store character varying(32) DEFAULT ''::character varying NOT NULL,
   strikes integer DEFAULT 0 NOT NULL,
+  stripe_checked integer DEFAULT 0 NOT NULL,
+  stripe_state character varying(16) DEFAULT ''::character varying NOT NULL,
+  support_email character varying(255) DEFAULT ''::character varying NOT NULL,
   tax_id character varying(64) DEFAULT ''::character varying NOT NULL,
   tax_rules text,
   terms_accepted integer DEFAULT 0 NOT NULL,
@@ -57,6 +63,7 @@ CREATE TABLE IF NOT EXISTS expmkt_app (
   created integer DEFAULT 0 NOT NULL,
   currency character varying(3) DEFAULT 'USD'::character varying NOT NULL,
   description text,
+  description_de text,
   featured integer DEFAULT 0 NOT NULL,
   guarantee text,
   hidden_reason character varying(255) DEFAULT ''::character varying NOT NULL,
@@ -73,6 +80,7 @@ CREATE TABLE IF NOT EXISTS expmkt_app (
   reviewed_version character varying(64) DEFAULT ''::character varying NOT NULL,
   sale_price integer DEFAULT 0 NOT NULL,
   sale_until integer DEFAULT 0 NOT NULL,
+  screenshots text,
   security_days integer DEFAULT 0 NOT NULL,
   seller_id integer DEFAULT 0 NOT NULL,
   slug character varying(191) DEFAULT ''::character varying NOT NULL,
@@ -80,6 +88,7 @@ CREATE TABLE IF NOT EXISTS expmkt_app (
   state character varying(16) DEFAULT 'draft'::character varying NOT NULL,
   store character varying(32) DEFAULT ''::character varying NOT NULL,
   summary character varying(500) DEFAULT ''::character varying NOT NULL,
+  summary_de character varying(500) DEFAULT ''::character varying NOT NULL,
   support_channel character varying(255) DEFAULT ''::character varying NOT NULL,
   support_hours integer DEFAULT 0 NOT NULL,
   tiers text,
@@ -356,6 +365,23 @@ CREATE TABLE IF NOT EXISTS expmkt_mail (
 
 CREATE INDEX expmkt_mail_state ON expmkt_mail USING btree ( state, created );
 ALTER TABLE ONLY expmkt_mail ADD CONSTRAINT expmkt_mail_pkey PRIMARY KEY ( id );
+CREATE SEQUENCE IF NOT EXISTS expmkt_vatcheck_id_seq
+  START 1
+  INCREMENT 1
+  MAXVALUE 9223372036854775807
+  MINVALUE 1
+  CACHE 1;
+CREATE TABLE IF NOT EXISTS expmkt_vatcheck (
+  checked integer DEFAULT 0 NOT NULL,
+  created integer DEFAULT 0 NOT NULL,
+  id integer DEFAULT nextval('expmkt_vatcheck_id_seq'::text) NOT NULL,
+  modified integer DEFAULT 0 NOT NULL,
+  state character varying(16) DEFAULT ''::character varying NOT NULL,
+  vat_id character varying(32) DEFAULT ''::character varying NOT NULL
+);
+
+CREATE UNIQUE INDEX expmkt_vatcheck_id ON expmkt_vatcheck USING btree ( vat_id );
+ALTER TABLE ONLY expmkt_vatcheck ADD CONSTRAINT expmkt_vatcheck_pkey PRIMARY KEY ( id );
 CREATE SEQUENCE IF NOT EXISTS expmkt_event_id_seq
   START 1
   INCREMENT 1

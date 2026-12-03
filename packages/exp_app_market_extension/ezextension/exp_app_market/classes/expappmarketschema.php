@@ -20,8 +20,11 @@
  *
  *   expmkt_seller    a seller of one store: legal data, payout account, partner level, strikes, score, tax rules, and
  *                    what store staff set for one seller: an own commission (commission_override in basis points, used
- *                    when commission_set is a time) and a waived partner requirement (partner_waived, a time)
- *   expmkt_app       an app for sale: pricing, warranty, support, guarantees, upgrade policy, review state
+ *                    when commission_set is a time) and a waived partner requirement (partner_waived, a time); the
+ *                    owner's invite (invite_hash, invite_expires), the store's backing while the profile is incomplete
+ *                    (provisional, a time), the support address and the Stripe Connect state (stripe_state, stripe_checked)
+ *   expmkt_app       an app for sale: pricing, warranty, support, guarantees, upgrade policy, review state, the
+ *                    German summary and description, the screenshots (a JSON list of files in the store's storage)
  *   expmkt_purchase  one payment (a purchase or a renewal): the order, the provider, the split, the invoice
  *   expmkt_license   what a buyer owns: the registry key, lifetime or subscription, its period, revocation
  *   expmkt_refund    a refund request: seller first, the store after the seller's days, the decision
@@ -31,6 +34,7 @@
  *   expmkt_strike    strikes against a seller (missed security deadlines, upheld disputes ...)
  *   expmkt_stat      views, checkouts, purchases and downloads per app and day (seller analytics)
  *   expmkt_mail      the outbox of store mail (receipts, keys, reminders), sent through expqueue or directly
+ *   expmkt_vatcheck  the answers of VIES for EU VAT ids given at checkout (the id, valid/invalid/unchecked, when)
  *   expmkt_event     the market's audit and abuse record (downloads with a hashed address, decisions, strikes)
  */
 class expAppMarketSchema
@@ -57,11 +61,13 @@ class expAppMarketSchema
                 'fields' => array(
                     'address' => $varchar( 1000 ), 'commission_override' => $int, 'commission_set' => $int,
                     'country' => $varchar( 2 ), 'created' => $int, 'email' => $varchar( 255 ),
-                    'holdback_percent' => $int, 'id' => $auto, 'invoice_prefix' => $varchar( 16 ), 'invoice_seq' => $int,
+                    'holdback_percent' => $int, 'id' => $auto, 'invite_expires' => $int, 'invite_hash' => $varchar( 64 ),
+                    'invoice_prefix' => $varchar( 16 ), 'invoice_seq' => $int,
                     'legal_name' => $varchar( 255 ), 'modified' => $int, 'partner_checked' => $int, 'partner_level' => $varchar( 32 ),
                     'partner_until' => $int, 'partner_waived' => $int, 'payout_account' => $varchar( 255 ), 'payout_method' => $varchar( 16 ),
-                    'payout_verified' => $int, 'score' => $int, 'score_data' => $text, 'state' => $varchar( 16, 'pending' ),
-                    'store' => $varchar( 32 ), 'strikes' => $int, 'tax_id' => $varchar( 64 ), 'tax_rules' => $text,
+                    'payout_verified' => $int, 'provisional' => $int, 'score' => $int, 'score_data' => $text, 'state' => $varchar( 16, 'pending' ),
+                    'store' => $varchar( 32 ), 'strikes' => $int, 'stripe_checked' => $int, 'stripe_state' => $varchar( 16 ),
+                    'support_email' => $varchar( 255 ), 'tax_id' => $varchar( 64 ), 'tax_rules' => $text,
                     'terms_accepted' => $int, 'terms_version' => $varchar( 32 ), 'user_id' => $int,
                 ),
                 'indexes' => array( 'PRIMARY' => $primary,
@@ -71,13 +77,13 @@ class expAppMarketSchema
             'expmkt_app' => array(
                 'fields' => array(
                     'billing_interval' => $varchar( 8 ), 'bundle' => $text, 'compat' => $text, 'coupons' => $text, 'created' => $int,
-                    'currency' => $varchar( 3, 'USD' ), 'description' => $text, 'featured' => $int, 'guarantee' => $text,
+                    'currency' => $varchar( 3, 'USD' ), 'description' => $text, 'description_de' => $text, 'featured' => $int, 'guarantee' => $text,
                     'hidden_reason' => $varchar( 255 ), 'id' => $auto, 'listed' => $int, 'major_version' => $int,
                     'modified' => $int, 'package_name' => $varchar( 191 ), 'price' => $int, 'pricing_model' => $varchar( 16, 'one_time' ),
                     'private_source' => $int, 'review_state' => $varchar( 16, 'none' ), 'reviewed' => $int,
-                    'reviewed_version' => $varchar( 64 ), 'sale_price' => $int, 'sale_until' => $int, 'security_days' => $int,
+                    'reviewed_version' => $varchar( 64 ), 'sale_price' => $int, 'sale_until' => $int, 'screenshots' => $text, 'security_days' => $int,
                     'seller_id' => $int, 'slug' => $varchar( 191 ), 'source_url' => $varchar( 500 ), 'state' => $varchar( 16, 'draft' ),
-                    'store' => $varchar( 32 ), 'summary' => $varchar( 500 ), 'support_channel' => $varchar( 255 ),
+                    'store' => $varchar( 32 ), 'summary' => $varchar( 500 ), 'summary_de' => $varchar( 500 ), 'support_channel' => $varchar( 255 ),
                     'support_hours' => $int, 'tiers' => $text, 'title' => $varchar( 255 ), 'trial_days' => $int,
                     'upgrade_percent' => $int, 'upgrade_policy' => $varchar( 16, 'free' ), 'warranty_days' => $int,
                 ),
@@ -186,6 +192,13 @@ class expAppMarketSchema
                     'state' => $varchar( 16, 'queued' ), 'subject' => $varchar( 255 ),
                 ),
                 'indexes' => array( 'PRIMARY' => $primary, 'expmkt_mail_state' => $index( 'state', 'created' ) ),
+            ),
+            'expmkt_vatcheck' => array(
+                'fields' => array(
+                    'checked' => $int, 'created' => $int, 'id' => $auto, 'modified' => $int, 'state' => $varchar( 16 ), 'vat_id' => $varchar( 32 ),
+                ),
+                'indexes' => array( 'PRIMARY' => $primary,
+                                    'expmkt_vatcheck_id' => array( 'type' => 'unique', 'fields' => array( 'vat_id' ) ) ),
             ),
             'expmkt_event' => array(
                 'fields' => array(

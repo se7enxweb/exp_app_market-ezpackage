@@ -32,7 +32,21 @@ $owned = $uid ? expAppMarketLicense::fetchOne( array( 'app_id' => (int) $app->at
 $upgrade = array( 'free' => 'Major upgrades are free: lifetime updates of every version.',
                   'discount' => 'Major upgrades cost ' . (100 - (int) $app->attribute( 'upgrade_percent' )) . ' % of the price for owners of the previous version.',
                   'full' => 'A new major version is a new purchase at the full price; updates within your major version are included.' );
+// the language of the description: (lang)/de or (lang)/en chosen by the visitor; otherwise the siteaccess's language,
+// and the page's script switches to German for a browser that asks for it (the page itself stays the same for everyone,
+// so a cached copy is right for every visitor)
+$lang = strtolower( (string) $Params['Lang'] );
+if ( !in_array( $lang, array( 'en', 'de' ), true ) )
+    $lang = '';
+$locale = class_exists( 'eZLocale' ) ? (string) eZLocale::instance()->localeCode() : '';
+$shown = $lang !== '' ? $lang : ( strpos( $locale, 'ger' ) === 0 ? 'de' : 'en' );
+if ( !$app->hasGerman() )
+    $shown = 'en';
 return expAppMarketView::page( 'app', array(
+    'lang' => $lang,
+    'shown_lang' => $shown,
+    'support_address' => $seller ? $seller->supportAddress() : expAppMarket::supportEmail(),
+    'store_support' => $seller ? !$seller->hasOwnSupport() : true,
     'app' => $app,
     'seller' => $seller,
     'score' => $seller ? $seller->scoreData() + array( 'score' => (int) $seller->attribute( 'score' ) ) : array(),

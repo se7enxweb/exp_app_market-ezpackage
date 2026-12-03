@@ -13,8 +13,11 @@ a failure.
 | `seller owner <seller id> <user id>` | hand a seller record to its owner's account (recorded) |
 | `seller commission <seller id> <percent>\|level [--note=]` | the seller's own commission, 0 to 100 %, before the level's rate; `level` removes it (recorded) |
 | `seller waive-partner <seller id> yes\|no [--note=]` | sell without a partner subscription (recorded) |
-| `app <vendor/name> --seller=<user id>\|--seller-id=<seller id> [--price= ...] [--description-file=] [--state=listed --reviewed=<version>]` | list an app (staff) |
-| `preview <vendor/name> --country=<XX> [--vat-id=] [--fee=]` | what a checkout would charge and how it would be divided, no payment (drafts too) |
+| `seller invite <seller id> [--days=14]` | a signed, single-use, expiring link that hands a record waiting for its owner to the owner's account (prints the link) |
+| `seller provisional <seller id> yes\|no [--note=]` | the store backs the sales while the owner completes the profile (recorded) |
+| `seller stripe-refresh <seller id>` | read the seller's Stripe connected account; verified when Stripe can pay it out |
+| `app <vendor/name> --seller=<user id>\|--seller-id=<seller id> [--price= ...] [--description-file=] [--summary-de=] [--description-de-file=] [--screenshot=<file> --caption= --caption-de=] [--screenshots-clear] [--state=listed --reviewed=<version>]` | list an app (staff); screenshots go to the store's storage |
+| `preview <vendor/name> --country=<XX> [--vat-id=] [--fee=] [--seller-country=<XX>]` | what a checkout would charge and how it would be divided, no payment (drafts too); the VAT id is checked in VIES |
 | `refund-sent <refund id> <transaction id>` | record a crypto refund the operator sent (checked on the chain) |
 | `security open <app id> --note=` / `security fixed <report id> --version=` | security reports and their deadline |
 | `status` | the store at a glance, with the sellers (commission, partner, what is missing) and apps by id |

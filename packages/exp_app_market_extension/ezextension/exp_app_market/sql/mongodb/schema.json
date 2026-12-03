@@ -373,6 +373,29 @@
             ]
         },
         {
+            "name": "expmkt_vatcheck",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_vatcheck_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "vat_id": 1
+                    },
+                    "options": {
+                        "name": "expmkt_vatcheck_expmkt_vatcheck_id",
+                        "unique": true
+                    }
+                }
+            ]
+        },
+        {
             "name": "expmkt_event",
             "indexes": [
                 {

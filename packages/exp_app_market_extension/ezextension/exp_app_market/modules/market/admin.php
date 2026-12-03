@@ -26,7 +26,9 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' )
                 $seller->setAttribute( 'partner_level', $level === '' || expAppMarketPartner::rank( $level ) >= 0 ? $level : '' );
                 $until = trim( (string) expAppMarketView::post( 'Until' ) );
                 $seller->setAttribute( 'partner_until', $until !== '' ? (int) strtotime( $until . ' 23:59:59 UTC' ) : 0 );
-                $seller->setAttribute( 'payout_verified', expAppMarketView::post( 'Verified' ) ? ( (int) $seller->attribute( 'payout_verified' ) ?: expAppMarket::now() ) : 0 );
+                // a Stripe connected account is verified by Stripe's own answer (expAppMarketSeller::applyStripeStatus), never by hand
+                if ( !( $seller->attribute( 'payout_method' ) === 'stripe' && preg_match( '/^acct_/', (string) $seller->attribute( 'payout_account' ) ) ) )
+                    $seller->setAttribute( 'payout_verified', expAppMarketView::post( 'Verified' ) ? ( (int) $seller->attribute( 'payout_verified' ) ?: expAppMarket::now() ) : 0 );
                 $state = (string) expAppMarketView::post( 'State' );
                 if ( in_array( $state, array( 'pending', 'active', 'suspended', 'delisted' ), true ) )
                     $seller->setAttribute( 'state', $state );
@@ -40,7 +42,26 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' )
                     $seller->setOwnCommission( $commission === '' ? null : $commission, $uid, 'admin' );
                 if ( (bool) expAppMarketView::post( 'PartnerWaived' ) !== $seller->partnerWaived() )
                     $seller->setPartnerWaived( (bool) expAppMarketView::post( 'PartnerWaived' ), $uid, 'admin' );
+                if ( (bool) expAppMarketView::post( 'Provisional' ) !== $seller->isProvisional() )
+                    $seller->setProvisional( (bool) expAppMarketView::post( 'Provisional' ), $uid, 'admin' );
                 expAppMarketView::flash( 'Seller saved.' );
+                break;
+            case 'InviteSeller':
+                // a signed, single-use invite link for a seller record waiting for its owner, shown once
+                $seller = expAppMarketSeller::fetch( (int) expAppMarketView::post( 'SellerID' ) );
+                if ( !$seller || $seller->attribute( 'store' ) !== expAppMarket::store() )
+                    throw new expAppMarketException( 'No such seller.' );
+                expAppMarketInvite::role();
+                $invite = expAppMarketInvite::create( $seller, $uid );
+                expAppMarketView::flash( 'Invite link for seller ' . (int) $seller->attribute( 'id' ) . ' (works once, until ' . gmdate( 'Y-m-d', $invite['expires'] ) . '; a new link replaces it): ' . $invite['url'] );
+                break;
+            case 'StripeRefresh':
+                $seller = expAppMarketSeller::fetch( (int) expAppMarketView::post( 'SellerID' ) );
+                if ( !$seller || !preg_match( '/^acct_/', (string) $seller->attribute( 'payout_account' ) ) )
+                    throw new expAppMarketException( 'The seller has no Stripe account connected.' );
+                $status = expAppMarketPaymentProvider::get( 'stripe' )->connectStatus( (string) $seller->attribute( 'payout_account' ) );
+                $seller->applyStripeStatus( $status );
+                expAppMarketView::flash( 'Stripe: ' . $status['state'] . '.' );
                 break;
             case 'ReviewApp':
                 $app = expAppMarketApp::fetch( (int) expAppMarketView::post( 'AppID' ) );

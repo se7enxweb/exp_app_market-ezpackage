@@ -5,7 +5,10 @@
     <a href={concat( 'market/seller/', $t )|ezurl} {if eq( $t, $tab )}aria-current="page"{/if}>{$t|upfirst|wash}</a>
 {/foreach}
 </nav>
-{if $missing|count}<p class="expmkt-notice is-warn">{'Before you can sell'|i18n( 'extension/exp_app_market' )}: {$missing|implode( ', ' )|wash}.</p>{/if}
+{if $missing|count}
+{if and( $seller, $seller.can_sell )}<p class="expmkt-notice is-info">{'Your apps are on sale; the store backs your sales until your profile is complete. Still open'|i18n( 'extension/exp_app_market' )}: {$missing|implode( ', ' )|wash}.</p>
+{else}<p class="expmkt-notice is-warn">{'Before you can sell'|i18n( 'extension/exp_app_market' )}: {$missing|implode( ', ' )|wash}.</p>{/if}
+{/if}
 
 {switch match=$tab}
 {case match='overview'}
@@ -89,18 +92,58 @@
     {/foreach}
 {/case}
 {case}
+    {def $has_stripe = and( $seller, eq( $seller.payout_method, 'stripe' ), $seller.payout_account|begins_with( 'acct_' ) )}
+    <ol class="expmkt-steps">
+        <li {if and( $seller, $seller.legal_name, $seller.address, $seller.country )}class="is-done"{/if}>{'Your details: legal name, address and country, tax id, e-mail addresses.'|i18n( 'extension/exp_app_market' )}</li>
+        <li {if and( $seller, $seller.terms_accepted )}class="is-done"{/if}>{'The seller agreement.'|i18n( 'extension/exp_app_market' )}</li>
+        <li {if and( $seller, $seller.payout_verified )}class="is-done"{/if}>{'Connect Stripe for your payouts.'|i18n( 'extension/exp_app_market' )}</li>
+    </ol>
     <form class="expmkt-form expmkt-card" method="post" action={'market/seller/profile'|ezurl}>
         <input type="hidden" name="SellerAction" value="SaveProfile" />
-        <label>{'Legal name'|i18n( 'extension/exp_app_market' )} <input type="text" name="LegalName" value="{if $seller}{$seller.legal_name|wash}{/if}" required /></label>
-        <label>{'Address'|i18n( 'extension/exp_app_market' )} <textarea name="Address" rows="3" required>{if $seller}{$seller.address|wash}{/if}</textarea></label>
-        <label>{'Country (ISO code)'|i18n( 'extension/exp_app_market' )} <input type="text" name="Country" maxlength="2" value="{if $seller}{$seller.country|wash}{/if}" required /></label>
-        <label>{'Tax id'|i18n( 'extension/exp_app_market' )} <input type="text" name="TaxID" value="{if $seller}{$seller.tax_id|wash}{/if}" /></label>
-        <label>{'E-mail for sales and refunds'|i18n( 'extension/exp_app_market' )} <input type="email" name="Email" value="{if $seller}{$seller.email|wash}{/if}" required /></label>
-        <label>{'Payouts through'|i18n( 'extension/exp_app_market' )} <select name="PayoutMethod"><option value="paypal" {if and( $seller, eq( $seller.payout_method, 'paypal' ) )}selected{/if}>PayPal</option><option value="stripe" {if and( $seller, eq( $seller.payout_method, 'stripe' ) )}selected{/if}>Stripe</option></select></label>
-        <label>{'Payout account (PayPal e-mail or Stripe acct_ id)'|i18n( 'extension/exp_app_market' )} <input type="text" name="PayoutAccount" value="{if $seller}{$seller.payout_account|wash}{/if}" /></label>
-        <label>{'Tax rules (JSON per country, see the seller handbook)'|i18n( 'extension/exp_app_market' )} <textarea name="TaxRules" rows="3">{if $seller}{$tax_rules|wash}{/if}</textarea></label>
-        <label class="expmkt-check"><input type="checkbox" name="AcceptTerms" value="1" {if and( $seller, $seller.terms_accepted )}checked disabled{/if} /> {'I accept the seller agreement'|i18n( 'extension/exp_app_market' )}</label>
+        <h2 class="expmkt-h2">{'Your details'|i18n( 'extension/exp_app_market' )}</h2>
+        <label>{'Legal name (company or your full name)'|i18n( 'extension/exp_app_market' )} <input type="text" name="LegalName" value="{if $seller}{$seller.legal_name|wash}{/if}" autocomplete="organization" required /></label>
+        <label>{'Address'|i18n( 'extension/exp_app_market' )} <textarea name="Address" rows="3" autocomplete="street-address" required>{if $seller}{$seller.address|wash}{/if}</textarea></label>
+        <label>{'Country'|i18n( 'extension/exp_app_market' )}
+            {if $countries|count}
+            <select name="Country" autocomplete="country" required><option value="">{'Choose'|i18n( 'extension/exp_app_market' )}</option>{foreach $countries as $c}<option value="{$c.code|wash}" {if and( $seller, eq( $seller.country, $c.code ) )}selected{/if}>{$c.name|wash}</option>{/foreach}</select>
+            {else}
+            <input type="text" name="Country" maxlength="2" pattern="[A-Za-z]{ldelim}2{rdelim}" value="{if $seller}{$seller.country|wash}{/if}" placeholder="DE" required />
+            {/if}
+        </label>
+        <label>{'Tax id (VAT id or tax number)'|i18n( 'extension/exp_app_market' )} <input type="text" name="TaxID" value="{if $seller}{$seller.tax_id|wash}{/if}" /></label>
+        <label>{'E-mail for sales and refunds (only the store writes to it)'|i18n( 'extension/exp_app_market' )} <input type="email" name="Email" value="{if $seller}{$seller.email|wash}{/if}" autocomplete="email" required /></label>
+        <label>{'Support e-mail (buyers see it on your app pages)'|i18n( 'extension/exp_app_market' )} <input type="email" name="SupportEmail" value="{if $seller}{$seller.support_email|wash}{/if}" />
+            <span class="expmkt-hint">{'Empty: buyers see the store\'s support address.'|i18n( 'extension/exp_app_market' )}</span></label>
+        <label class="expmkt-check"><input type="checkbox" name="AcceptTerms" value="1" {if and( $seller, $seller.terms_accepted )}checked disabled{/if} /> {'I accept the seller agreement'|i18n( 'extension/exp_app_market' )} (<a href={'/legal'|ezurl}>{'read it'|i18n( 'extension/exp_app_market' )}</a>)</label>
+        <details>
+            <summary>{'Tax rules: made for you from your country'|i18n( 'extension/exp_app_market' )}</summary>
+            {if is_set( $tax_summary )}<ul class="expmkt-taxlist">{foreach $tax_summary as $line}<li>{$line|wash}</li>{/foreach}</ul>{/if}
+            <p class="expmkt-hint">{'Nothing to set up: the rules follow your country. Change them only if your tax adviser tells you so (JSON per country, see the seller guide); leave the field empty to get the store\'s rules back.'|i18n( 'extension/exp_app_market' )}</p>
+            <label>{'Tax rules (JSON)'|i18n( 'extension/exp_app_market' )} <textarea name="TaxRules" rows="5">{if $seller}{$tax_rules|wash}{/if}</textarea></label>
+            <label>{'Payouts by PayPal instead of Stripe (PayPal e-mail, checked by the store)'|i18n( 'extension/exp_app_market' )} <input type="email" name="PayoutPaypal" value="{if and( $seller, eq( $seller.payout_method, 'paypal' ) )}{$seller.payout_account|wash}{/if}" /></label>
+        </details>
         <button class="expmkt-btn is-primary" type="submit">{'Save'|i18n( 'extension/exp_app_market' )}</button>
     </form>
+
+    {if $seller}
+    <section class="expmkt-card" aria-labelledby="expmkt-stripe-title">
+        <h2 class="expmkt-h2" id="expmkt-stripe-title">{'Payouts with Stripe'|i18n( 'extension/exp_app_market' )}</h2>
+        {if $seller.payout_verified}
+            <p class="expmkt-stripe"><span class="expmkt-tag is-ok">{'connected'|i18n( 'extension/exp_app_market' )}</span> {if $has_stripe}{'Your payouts go to your Stripe account.'|i18n( 'extension/exp_app_market' )}{else}{'Your payout account is verified.'|i18n( 'extension/exp_app_market' )}{/if}</p>
+        {elseif $stripe_ready|not}
+            <p class="expmkt-notice is-info">{'The store is finishing its Stripe set-up. Your sales are recorded for you meanwhile, and your payouts are kept until Stripe is connected. You do not need to do anything now.'|i18n( 'extension/exp_app_market' )}</p>
+        {elseif or( $seller.legal_name|not, $seller.country|not )}
+            <p class="expmkt-muted">{'Save your details first; then connect Stripe here.'|i18n( 'extension/exp_app_market' )}</p>
+        {else}
+            {if eq( $seller.stripe_state, 'pending' )}<p class="expmkt-notice is-info">{'Stripe is checking your details. Your payouts start as soon as Stripe confirms them.'|i18n( 'extension/exp_app_market' )}</p>{/if}
+            {if eq( $seller.stripe_state, 'restricted' )}<p class="expmkt-notice is-bad">{'Stripe has put your account on hold. Continue with Stripe to see what it needs.'|i18n( 'extension/exp_app_market' )}</p>{/if}
+            <p class="expmkt-muted">{'Stripe asks for your bank account and identity on its own secure page; the store never sees them. Sales are recorded for you meanwhile, and payouts start once Stripe has confirmed your account.'|i18n( 'extension/exp_app_market' )}</p>
+            <form class="expmkt-form" method="post" action={'market/seller/connect'|ezurl}>
+                <button class="expmkt-btn is-primary" type="submit" name="ConnectStripe" value="1">{if $has_stripe}{'Continue with Stripe'|i18n( 'extension/exp_app_market' )}{else}{'Connect Stripe'|i18n( 'extension/exp_app_market' )}{/if}</button>
+            </form>
+        {/if}
+    </section>
+    {/if}
+    {undef $has_stripe}
 {/case}
 {/switch}

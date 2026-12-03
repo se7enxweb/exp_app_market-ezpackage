@@ -29,7 +29,7 @@ foreach ( array( 'expappmarket', 'expappmarketexception', 'expappmarketmoney', '
                  'expappmarketsignedurl', 'expappmarketscore', 'expappmarkethttp', 'expappmarketpaymentprovider', 'expappmarketstripe',
                  'expappmarketpaypal', 'expappmarkettronpay', 'expappmarketschema', 'expappmarketobject', 'expappmarketrefund',
                  'expappmarketpayout', 'expappmarketissuer', 'expappmarketpartner', 'expappmarketapp', 'expappmarketseller',
-                 'expappmarketcheckout' ) as $file )
+                 'expappmarketcheckout', 'expappmarketvies', 'expappmarketinvite', 'expappmarkettext' ) as $file )
 {
     require_once $checkout . '/classes/' . $file . '.php';
 }

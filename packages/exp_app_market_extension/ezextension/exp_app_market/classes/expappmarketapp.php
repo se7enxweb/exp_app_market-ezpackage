@@ -25,7 +25,89 @@ class expAppMarketApp extends expAppMarketObject
         return self::tableDefinition( 'expmkt_app', __CLASS__, array( 'function_attributes' => array(
             'seller' => 'seller', 'on_sale' => 'onSale', 'quote' => 'quote', 'compat_list' => 'compat', 'tier_list' => 'tiers',
             'is_paid' => 'isPaid', 'is_recurring' => 'isRecurring', 'price_text' => 'priceText', 'review_counts' => 'reviewCounts',
-            'quality' => 'quality', 'guarantee_list' => 'guarantees', 'bundle_list' => 'bundle' ) ) );
+            'quality' => 'quality', 'guarantee_list' => 'guarantees', 'bundle_list' => 'bundle', 'description_html' => 'descriptionHTML',
+            'description_de_html' => 'descriptionGermanHTML', 'screenshot_list' => 'screenshots', 'has_german' => 'hasGerman' ) ) );
+    }
+
+    /** @return string the long description as HTML (expAppMarketText) */
+    public function descriptionHTML()
+    {
+        return expAppMarketText::html( (string) $this->attribute( 'description' ) );
+    }
+
+    /** @return string the German long description as HTML ('' when there is none) */
+    public function descriptionGermanHTML()
+    {
+        return expAppMarketText::html( (string) $this->attribute( 'description_de' ) );
+    }
+
+    /** @return bool whether the app has a German summary or description */
+    public function hasGerman()
+    {
+        return trim( (string) $this->attribute( 'summary_de' ) ) !== '' || trim( (string) $this->attribute( 'description_de' ) ) !== '';
+    }
+
+    /**
+     * The screenshots of the app page: kept in the store's storage through the cluster file handler (one copy for every
+     * node of a cluster), listed in expmkt_app.screenshots as JSON, served by market/screenshot/<app>/<n>.
+     * @return array[] n, file, mime, width, height, caption, caption_de, url (the view's path)
+     */
+    public function screenshots()
+    {
+        $out = array();
+        foreach ( $this->json( 'screenshots' ) as $shot )
+        {
+            if ( !is_array( $shot ) || empty( $shot['file'] ) )
+                continue;
+            $shot += array( 'n' => count( $out ) + 1, 'mime' => 'image/png', 'width' => 0, 'height' => 0, 'caption' => '', 'caption_de' => '' );
+            $shot['url'] = 'market/screenshot/' . (int) $this->attribute( 'id' ) . '/' . (int) $shot['n'];
+            $out[] = $shot;
+        }
+        return $out;
+    }
+
+    /** @return string the storage folder of the app's screenshots */
+    public function screenshotFolder()
+    {
+        return eZSys::storageDirectory() . '/appmarket/screenshots/' . preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $this->attribute( 'store' ) ) )
+             . '/' . (int) $this->attribute( 'id' );
+    }
+
+    /**
+     * Stores a PNG, JPEG or WebP file as the next screenshot (5 MB at most) and lists it.
+     * @return array the screenshot's entry
+     */
+    public function addScreenshot( $path, $caption = '', $captionGerman = '' )
+    {
+        $data = @file_get_contents( (string) $path );
+        if ( $data === false || $data === '' )
+            throw new expAppMarketException( 'Cannot read the screenshot ' . $path . '.' );
+        if ( strlen( $data ) > 5 * 1024 * 1024 )
+            throw new expAppMarketException( 'A screenshot may have 5 MB at most.' );
+        $info = @getimagesizefromstring( $data );
+        $types = array( 'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp' );
+        if ( !$info || !isset( $types[$info['mime']] ) )
+            throw new expAppMarketException( 'A screenshot is a PNG, JPEG or WebP image.' );
+        $list = $this->screenshots();
+        $n = $list ? max( array_column( $list, 'n' ) ) + 1 : 1;
+        $file = $this->screenshotFolder() . '/' . $n . '-' . substr( hash( 'sha256', $data ), 0, 16 ) . '.' . $types[$info['mime']];
+        eZClusterFileHandler::instance( $file )->storeContents( $data, 'appmarket', $info['mime'] );
+        $entry = array( 'n' => $n, 'file' => $file, 'mime' => $info['mime'], 'width' => (int) $info[0], 'height' => (int) $info[1],
+                        'caption' => mb_substr( trim( (string) $caption ), 0, 200 ), 'caption_de' => mb_substr( trim( (string) $captionGerman ), 0, 200 ) );
+        $stored = array_map( function ( $s ) { unset( $s['url'] ); return $s; }, $list );
+        $stored[] = $entry;
+        $this->setJSON( 'screenshots', $stored );
+        $this->save();
+        return $entry;
+    }
+
+    /** Removes every screenshot (the files and the list). */
+    public function clearScreenshots()
+    {
+        foreach ( $this->screenshots() as $shot )
+            eZClusterFileHandler::instance( (string) $shot['file'] )->delete();
+        $this->setAttribute( 'screenshots', '' );
+        $this->save();
     }
 
     /** @return expAppMarketApp|null */

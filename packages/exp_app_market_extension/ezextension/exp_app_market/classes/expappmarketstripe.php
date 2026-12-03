@@ -13,12 +13,113 @@
  * WebhookSecret (whsec_...), BaseURL (https://api.stripe.com), WebhookTolerance (seconds, 300).
  *
  * Webhooks used: checkout.session.completed (paid), invoice.paid with billing_reason subscription_cycle (renewed),
- * customer.subscription.deleted (subscription_ended), charge.refunded (refunded). The Stripe-Signature header is
+ * customer.subscription.deleted (subscription_ended), charge.refunded (refunded), account.updated (a seller's connected
+ * account changed; only when the platform sends Connect events to the endpoint). The Stripe-Signature header is
  * checked as Stripe documents it: HMAC-SHA256 of "<t>.<body>" with the endpoint secret, any v1 value, within the
  * tolerance.
+ *
+ * Stripe Connect for the sellers' payouts (separate charges and transfers: the buyer pays the platform, the payout is
+ * a transfer to the seller's connected account): connectAccount() creates an Express account for the seller (the
+ * seller's country; a seller outside the platform's country gets the "recipient" service agreement Stripe requires
+ * for cross-border payouts, with the transfers capability), onboardingLink() makes the Account Link of Stripe's
+ * hosted onboarding, and connectStatus() reads the account back: "verified" when Stripe can pay it out
+ * (payouts_enabled and the transfers capability active), else "pending" (submitted, Stripe checks), "incomplete"
+ * (details missing) or "restricted" (Stripe stopped it).
  */
 class expAppMarketStripe extends expAppMarketPaymentProvider
 {
+    /** @var array|null the platform account (GET /v1/account) of this request */
+    protected $platform = null;
+
+    /** @return bool whether the store has an API key for Stripe */
+    public function isConfigured()
+    {
+        return $this->secretValue( 'SecretKeySecret' ) !== '';
+    }
+
+    /** @return array the platform's account (country, default currency) */
+    public function platformAccount()
+    {
+        if ( $this->platform === null )
+            $this->platform = $this->call( 'GET', '/v1/account' );
+        return $this->platform;
+    }
+
+    /**
+     * The seller's connected account: the one the seller has, or a new Express account in the seller's country.
+     * @return string acct_...
+     */
+    public function connectAccount( expAppMarketSeller $seller )
+    {
+        if ( !$this->isEnabled() || !$this->isConfigured() )
+            throw new expAppMarketException( 'Stripe is not set up in this store yet. Your sales are kept for you; the store will tell you when you can connect Stripe.', 503 );
+        $account = (string) $seller->attribute( 'payout_account' );
+        if ( $seller->attribute( 'payout_method' ) === 'stripe' && preg_match( '/^acct_[A-Za-z0-9]+$/', $account ) )
+            return $account;
+        $country = strtoupper( (string) $seller->attribute( 'country' ) );
+        if ( !preg_match( '/^[A-Z]{2}$/', $country ) )
+            throw new expAppMarketException( 'Save your address and country first; Stripe opens the account in your country.' );
+        $platform = $this->platformAccount();
+        $params = array(
+            'type' => 'express',
+            'country' => $country,
+            'capabilities' => array( 'transfers' => array( 'requested' => 'true' ) ),
+            'metadata' => array( 'store' => expAppMarket::store(), 'seller' => (string) (int) $seller->attribute( 'id' ) ),
+        );
+        $email = trim( (string) $seller->attribute( 'email' ) );
+        if ( filter_var( $email, FILTER_VALIDATE_EMAIL ) )
+            $params['email'] = $email;
+        if ( strtoupper( (string) ( $platform['country'] ?? '' ) ) !== $country )
+            $params['tos_acceptance'] = array( 'service_agreement' => 'recipient' );
+        $created = $this->call( 'POST', '/v1/accounts', $params );
+        if ( empty( $created['id'] ) || strpos( (string) $created['id'], 'acct_' ) !== 0 )
+            throw new expAppMarketException( 'Stripe did not open an account.', 502 );
+        $seller->setAttribute( 'payout_method', 'stripe' );
+        $seller->setAttribute( 'payout_account', (string) $created['id'] );
+        $seller->setAttribute( 'payout_verified', 0 );
+        $seller->setAttribute( 'stripe_state', 'incomplete' );
+        $seller->setAttribute( 'stripe_checked', expAppMarket::now() );
+        $seller->save();
+        expAppMarketEvent::add( 'seller_payout_account', array( 'seller_id' => (int) $seller->attribute( 'id' ), 'data' => 'Stripe account ' . $created['id'] . ' opened' ) );
+        return (string) $created['id'];
+    }
+
+    /** @return string the URL of Stripe's hosted onboarding for a connected account (valid a few minutes, once) */
+    public function onboardingLink( $account, $refreshURL, $returnURL )
+    {
+        $link = $this->call( 'POST', '/v1/account_links', array( 'account' => (string) $account, 'refresh_url' => (string) $refreshURL,
+                                                                  'return_url' => (string) $returnURL, 'type' => 'account_onboarding' ) );
+        if ( empty( $link['url'] ) )
+            throw new expAppMarketException( 'Stripe did not open its onboarding page.', 502 );
+        return (string) $link['url'];
+    }
+
+    /** @return array account, state (verified, pending, incomplete, restricted), charges_enabled, payouts_enabled, details_submitted */
+    public function connectStatus( $account )
+    {
+        if ( !preg_match( '/^acct_[A-Za-z0-9]+$/', (string) $account ) )
+            throw new expAppMarketException( 'Not a Stripe connected account.' );
+        return self::statusOf( $this->call( 'GET', '/v1/accounts/' . rawurlencode( (string) $account ) ) );
+    }
+
+    /** @return array the normalised state of a Stripe account object */
+    public static function statusOf( array $a )
+    {
+        $payouts = !empty( $a['payouts_enabled'] );
+        $transfers = (string) ( $a['capabilities']['transfers'] ?? '' );
+        $submitted = !empty( $a['details_submitted'] );
+        $disabled = (string) ( $a['requirements']['disabled_reason'] ?? '' );
+        if ( $payouts && $transfers === 'active' )
+            $state = 'verified';
+        elseif ( $disabled !== '' && strpos( $disabled, 'requirements.' ) !== 0 && $disabled !== 'under_review' )
+            $state = 'restricted';
+        elseif ( $submitted )
+            $state = 'pending';
+        else
+            $state = 'incomplete';
+        return array( 'account' => (string) ( $a['id'] ?? '' ), 'state' => $state, 'charges_enabled' => !empty( $a['charges_enabled'] ),
+                      'payouts_enabled' => $payouts, 'details_submitted' => $submitted, 'transfers' => $transfers, 'disabled_reason' => $disabled );
+    }
     public function label()
     {
         return 'Card, Apple Pay or Google Pay (Stripe)';
@@ -195,6 +296,8 @@ class expAppMarketStripe extends expAppMarketPaymentProvider
                 return array( 'type' => 'refunded', 'ref' => (string) ( $object['payment_intent'] ?? '' ),
                               'amount' => (int) ( $object['amount_refunded'] ?? 0 ),
                               'currency' => strtoupper( (string) ( $object['currency'] ?? '' ) ) ) + $none;
+            case 'account.updated':
+                return array( 'type' => 'account_updated', 'ref' => (string) ( $object['id'] ?? '' ), 'account' => self::statusOf( $object ) ) + $none;
         }
         return $none;
     }

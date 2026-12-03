@@ -12,3 +12,17 @@ ALTER TABLE expmkt_app ADD COLUMN bundle longtext;
 ALTER TABLE expmkt_seller ADD COLUMN commission_override int(11) NOT NULL DEFAULT '0';
 ALTER TABLE expmkt_seller ADD COLUMN commission_set int(11) NOT NULL DEFAULT '0';
 ALTER TABLE expmkt_seller ADD COLUMN partner_waived int(11) NOT NULL DEFAULT '0';
+
+-- 1.0.2: the seller's invite (expmkt_seller.invite_hash, invite_expires), the store's backing while the profile is
+-- incomplete (provisional), the support address (support_email), the Stripe Connect state (stripe_state, stripe_checked);
+-- the German summary and description and the screenshots of an app (expmkt_app.summary_de, description_de, screenshots).
+-- The new table expmkt_vatcheck (the VIES answers) comes from schema.sql.
+ALTER TABLE expmkt_seller ADD COLUMN invite_expires int(11) NOT NULL DEFAULT '0';
+ALTER TABLE expmkt_seller ADD COLUMN invite_hash varchar(64) NOT NULL DEFAULT '';
+ALTER TABLE expmkt_seller ADD COLUMN provisional int(11) NOT NULL DEFAULT '0';
+ALTER TABLE expmkt_seller ADD COLUMN stripe_checked int(11) NOT NULL DEFAULT '0';
+ALTER TABLE expmkt_seller ADD COLUMN stripe_state varchar(16) NOT NULL DEFAULT '';
+ALTER TABLE expmkt_seller ADD COLUMN support_email varchar(255) NOT NULL DEFAULT '';
+ALTER TABLE expmkt_app ADD COLUMN description_de longtext;
+ALTER TABLE expmkt_app ADD COLUMN screenshots longtext;
+ALTER TABLE expmkt_app ADD COLUMN summary_de varchar(500) NOT NULL DEFAULT '';

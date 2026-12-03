@@ -24,6 +24,8 @@ LegalText[]
 TestMode=disabled
 # The "Get it hosted" button of every app page: the 7x hosting product
 HostingURL=https://store.se7enx.com/
+# The store's support address, shown on an app page until its seller gives one; empty: [Mail] Sender
+SupportEmail=
 # The store's operator, for the commission invoices to sellers
 Operator[]
 Operator[name]=
@@ -75,6 +77,22 @@ ReviewDays[platinum]=2
 StrikesToDelist=3
 # After a partner subscription ends: no new sales at once, apps hidden after these days
 PartnerGraceDays=30
+# Days a seller's invite link (seller invite, or Market admin > Sellers) is valid, 1 to 90
+InviteDays=14
+
+[Tax]
+# The standard VAT rate of a country in percent, over the store's table (expAppMarketTax::STANDARD_RATES): the
+# default rules of a seller's country and the VAT of EU consumers (OSS). Example: StandardRate[DE]=19
+StandardRate[]
+
+[Vies]
+# The check of EU VAT ids at checkout. FailOpen: when VIES does not answer, accept an id of the right form as a
+# business id (recorded as vies_unavailable); disabled refuses the checkout instead.
+FailOpen=enabled
+ValidDays=30
+InvalidHours=24
+UncheckedMinutes=60
+Timeout=10
 
 [Guarantees]
 # The store's minimums; a seller may offer more on the app

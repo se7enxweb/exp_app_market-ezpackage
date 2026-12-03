@@ -1,4 +1,4 @@
--- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_event (oracle).
+-- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_vatcheck, expmkt_event (oracle).
 -- Generated from expAppMarketSchema::definition() by bin/php/install-schema.php --write-files with the kernel's
 -- schema handler; ./console ext:exp_app_market:install-schema creates the same tables in a running installation.
 
@@ -17,6 +17,8 @@ CREATE TABLE expmkt_seller (
   email VARCHAR2(255),
   holdback_percent INTEGER DEFAULT 0 NOT NULL,
   id INTEGER NOT NULL,
+  invite_expires INTEGER DEFAULT 0 NOT NULL,
+  invite_hash VARCHAR2(64),
   invoice_prefix VARCHAR2(16),
   invoice_seq INTEGER DEFAULT 0 NOT NULL,
   legal_name VARCHAR2(255),
@@ -28,11 +30,15 @@ CREATE TABLE expmkt_seller (
   payout_account VARCHAR2(255),
   payout_method VARCHAR2(16),
   payout_verified INTEGER DEFAULT 0 NOT NULL,
+  provisional INTEGER DEFAULT 0 NOT NULL,
   score INTEGER DEFAULT 0 NOT NULL,
   score_data CLOB,
   state VARCHAR2(16) DEFAULT 'pending',
   store VARCHAR2(32),
   strikes INTEGER DEFAULT 0 NOT NULL,
+  stripe_checked INTEGER DEFAULT 0 NOT NULL,
+  stripe_state VARCHAR2(16),
+  support_email VARCHAR2(255),
   tax_id VARCHAR2(64),
   tax_rules CLOB,
   terms_accepted INTEGER DEFAULT 0 NOT NULL,
@@ -64,6 +70,7 @@ CREATE TABLE expmkt_app (
   created INTEGER DEFAULT 0 NOT NULL,
   currency VARCHAR2(3) DEFAULT 'USD',
   description CLOB,
+  description_de CLOB,
   featured INTEGER DEFAULT 0 NOT NULL,
   guarantee CLOB,
   hidden_reason VARCHAR2(255),
@@ -80,6 +87,7 @@ CREATE TABLE expmkt_app (
   reviewed_version VARCHAR2(64),
   sale_price INTEGER DEFAULT 0 NOT NULL,
   sale_until INTEGER DEFAULT 0 NOT NULL,
+  screenshots CLOB,
   security_days INTEGER DEFAULT 0 NOT NULL,
   seller_id INTEGER DEFAULT 0 NOT NULL,
   slug VARCHAR2(191),
@@ -87,6 +95,7 @@ CREATE TABLE expmkt_app (
   state VARCHAR2(16) DEFAULT 'draft',
   store VARCHAR2(32),
   summary VARCHAR2(500),
+  summary_de VARCHAR2(500),
   support_channel VARCHAR2(255),
   support_hours INTEGER DEFAULT 0 NOT NULL,
   tiers CLOB,
@@ -426,6 +435,30 @@ END;
 /
 
 CREATE INDEX expmkt_mail_state ON expmkt_mail ( state, created );
+BEGIN
+  EXECUTE IMMEDIATE 'CREATE SEQUENCE se_expmkt_vatcheck';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/
+CREATE TABLE expmkt_vatcheck (
+  checked INTEGER DEFAULT 0 NOT NULL,
+  created INTEGER DEFAULT 0 NOT NULL,
+  id INTEGER NOT NULL,
+  modified INTEGER DEFAULT 0 NOT NULL,
+  state VARCHAR2(16),
+  vat_id VARCHAR2(32),
+  PRIMARY KEY ( id )
+);
+
+CREATE OR REPLACE TRIGGER expmkt_vatcheck_id_tr
+BEFORE INSERT ON expmkt_vatcheck FOR EACH ROW WHEN (new.id IS NULL)
+BEGIN
+  SELECT se_expmkt_vatcheck.nextval INTO :new.id FROM dual;
+END;
+/
+
+CREATE UNIQUE INDEX expmkt_vatcheck_id ON expmkt_vatcheck ( vat_id );
 BEGIN
   EXECUTE IMMEDIATE 'CREATE SEQUENCE se_expmkt_event';
 EXCEPTION WHEN OTHERS THEN

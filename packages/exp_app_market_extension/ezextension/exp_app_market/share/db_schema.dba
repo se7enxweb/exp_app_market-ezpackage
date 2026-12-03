@@ -48,6 +48,11 @@ $schema = array (
         'type' => 'longtext',
         'default' => false,
       ),
+      'description_de' => 
+      array (
+        'type' => 'longtext',
+        'default' => false,
+      ),
       'featured' => 
       array (
         'length' => 11,
@@ -156,6 +161,11 @@ $schema = array (
         'not_null' => '1',
         'default' => 0,
       ),
+      'screenshots' => 
+      array (
+        'type' => 'longtext',
+        'default' => false,
+      ),
       'security_days' => 
       array (
         'length' => 11,
@@ -199,6 +209,13 @@ $schema = array (
         'default' => '',
       ),
       'summary' => 
+      array (
+        'length' => 500,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
+      'summary_de' => 
       array (
         'length' => 500,
         'type' => 'varchar',
@@ -1727,6 +1744,20 @@ $schema = array (
         'type' => 'auto_increment',
         'default' => false,
       ),
+      'invite_expires' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'invite_hash' => 
+      array (
+        'length' => 64,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
       'invoice_prefix' => 
       array (
         'length' => 16,
@@ -1804,6 +1835,13 @@ $schema = array (
         'not_null' => '1',
         'default' => 0,
       ),
+      'provisional' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
       'score' => 
       array (
         'length' => 11,
@@ -1836,6 +1874,27 @@ $schema = array (
         'type' => 'int',
         'not_null' => '1',
         'default' => 0,
+      ),
+      'stripe_checked' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'stripe_state' => 
+      array (
+        'length' => 16,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
+      'support_email' => 
+      array (
+        'length' => 255,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
       ),
       'tax_id' => 
       array (
@@ -2038,6 +2097,72 @@ $schema = array (
         'fields' => 
         array (
           0 => 'seller_id',
+        ),
+      ),
+    ),
+  ),
+  'expmkt_vatcheck' => 
+  array (
+    'name' => 'expmkt_vatcheck',
+    'fields' => 
+    array (
+      'checked' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'created' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'id' => 
+      array (
+        'type' => 'auto_increment',
+        'default' => false,
+      ),
+      'modified' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'state' => 
+      array (
+        'length' => 16,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
+      'vat_id' => 
+      array (
+        'length' => 32,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
+    ),
+    'indexes' => 
+    array (
+      'PRIMARY' => 
+      array (
+        'type' => 'primary',
+        'fields' => 
+        array (
+          0 => 'id',
+        ),
+      ),
+      'expmkt_vatcheck_id' => 
+      array (
+        'type' => 'unique',
+        'fields' => 
+        array (
+          0 => 'vat_id',
         ),
       ),
     ),

@@ -14,44 +14,47 @@
   <file name="seller.php" path="/bin/php" md5sum="9883f899f125d26c7fde298df5579f17"/>
   <file name="status.php" path="/bin/php" md5sum="8df5308388720c1059c7337395c18231"/>
   <file name="classes" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="expappmarket.php" path="/classes" md5sum="a89cbffeec19a8f99441327d7b127ebc"/>
-  <file name="expappmarketapp.php" path="/classes" md5sum="d75f008edb76d1854fcea65f5721cc19"/>
-  <file name="expappmarketcheckout.php" path="/classes" md5sum="bc450fcdce3ee850cfc181f2b26dab00"/>
-  <file name="expappmarketcommand.php" path="/classes" md5sum="b99c71dd27fbfeafa1188e2d43c6ad96"/>
+  <file name="expappmarket.php" path="/classes" md5sum="609dfd7e8870500db6fb3277fb712787"/>
+  <file name="expappmarketapp.php" path="/classes" md5sum="0e73f2d4b54c5025934c61042d302a9c"/>
+  <file name="expappmarketcheckout.php" path="/classes" md5sum="5005d6c0c6dfb5cc7e053277b0484139"/>
+  <file name="expappmarketcommand.php" path="/classes" md5sum="f88a878b63dbc1d0850501bfdd3f561e"/>
   <file name="expappmarketexception.php" path="/classes" md5sum="08cab26f8597f5af688230538a3511ff"/>
   <file name="expappmarkethttp.php" path="/classes" md5sum="86509ba47d2b6d87a4ec89f6d37a8391"/>
+  <file name="expappmarketinvite.php" path="/classes" md5sum="d530c173658b73fcaa6313f020799c57"/>
   <file name="expappmarketissuer.php" path="/classes" md5sum="d72208be5caf5b2c905d6216ab218ffe"/>
   <file name="expappmarketlicense.php" path="/classes" md5sum="e4544cbd1f2dd1ac821773e31c6923eb"/>
   <file name="expappmarketmail.php" path="/classes" md5sum="a5110669130ea9a82d5c901be01d6c30"/>
   <file name="expappmarketmoney.php" path="/classes" md5sum="7299fce861330de40866d41fcebfe739"/>
   <file name="expappmarketobject.php" path="/classes" md5sum="6eaf1d7eee463592ff56c27384aaf571"/>
   <file name="expappmarketpartner.php" path="/classes" md5sum="87586e0e0bd9a4c4e13c474b07ff8769"/>
-  <file name="expappmarketpaymentprovider.php" path="/classes" md5sum="cf058ad710586f4afd66fae4f044a295"/>
+  <file name="expappmarketpaymentprovider.php" path="/classes" md5sum="58028378f9227591fd03700489a69703"/>
   <file name="expappmarketpayout.php" path="/classes" md5sum="05dc736151423f289b4a9c24cf163858"/>
   <file name="expappmarketpaypal.php" path="/classes" md5sum="745afff7de7574041e66b9f3b44588a8"/>
   <file name="expappmarketpricing.php" path="/classes" md5sum="b6255766ea88d447b58d03c372f68297"/>
   <file name="expappmarketrefund.php" path="/classes" md5sum="103ff8a3c8e446985c249eb55952c4e4"/>
-  <file name="expappmarketschema.php" path="/classes" md5sum="dc79834afccde61593d4d5a1f44257ff"/>
+  <file name="expappmarketschema.php" path="/classes" md5sum="1bb6987d3b3e69c2672754cec2b0bb01"/>
   <file name="expappmarketscore.php" path="/classes" md5sum="7b75b695f8152e3981ea3a5494bbe9ee"/>
-  <file name="expappmarketseller.php" path="/classes" md5sum="fadd011424f0f626c83ea76386112ae1"/>
+  <file name="expappmarketseller.php" path="/classes" md5sum="1e55bcf0be459d57f4b3716f20d77a44"/>
   <file name="expappmarketsignedurl.php" path="/classes" md5sum="7c6dbe793f5b2222cb3a3dda8004c59e"/>
   <file name="expappmarketsplit.php" path="/classes" md5sum="a52a85ceb68744140204eef28b87f6f7"/>
-  <file name="expappmarketstripe.php" path="/classes" md5sum="1d68d2aeeae65f3b393e7c473eaa4784"/>
-  <file name="expappmarkettax.php" path="/classes" md5sum="69f15b65d08e141d381fe91a79ee991a"/>
+  <file name="expappmarketstripe.php" path="/classes" md5sum="19e5b9a79bc4d050853c95f6ba4c390e"/>
+  <file name="expappmarkettax.php" path="/classes" md5sum="be6febbcf0b5eccbf9220adeb078235b"/>
+  <file name="expappmarkettext.php" path="/classes" md5sum="0df6a32193a350101bb900f47b1000f6"/>
   <file name="expappmarkettronpay.php" path="/classes" md5sum="aeed4fbbf16b3c56f43970db2c0ce69c"/>
+  <file name="expappmarketvies.php" path="/classes" md5sum="ad1e108d22529d82229d5999b18f9a34"/>
   <file name="expappmarketview.php" path="/classes" md5sum="9cf73ea0589bbda430130cdc303426b8"/>
   <file name="composer.json" md5sum="09747e72b8fa1336a4564ea3beebace3"/>
   <file name="design" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="standard" path="/design" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="javascript" path="/design/standard" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="appmarket.js" path="/design/standard/javascript" md5sum="8f8039855ca0aa1e37eaaf7e14a09213"/>
+  <file name="appmarket.js" path="/design/standard/javascript" md5sum="94cbf2f1a67f6d609168159862d2d495"/>
   <file name="override" path="/design/standard" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="templates" path="/design/standard/override" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="market" path="/design/standard/override/templates" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="legal_document.tpl" path="/design/standard/override/templates/market" md5sum="5a55775eff0e7363b20715c879c63207"/>
   <file name="legal_folder.tpl" path="/design/standard/override/templates/market" md5sum="f4888c66808216df279a62186957e8be"/>
   <file name="stylesheets" path="/design/standard" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="appmarket-front.css" path="/design/standard/stylesheets" md5sum="4307b27fc283f186e3738874196041a3"/>
+  <file name="appmarket-front.css" path="/design/standard/stylesheets" md5sum="c6a922b31cc4d96eb78475bdc54d008e"/>
   <file name="modules" path="/design/standard/stylesheets" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="appmarket.css" path="/design/standard/stylesheets/modules" md5sum="c059446c4a1012a927ac751d14ecfe5c"/>
   <file name="templates" path="/design/standard" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
@@ -64,100 +67,104 @@
   <file name="review.tpl" path="/design/standard/templates/market/admin" md5sum="11cbe40fde6be36c6634d4fd818e898d"/>
   <file name="reviews.tpl" path="/design/standard/templates/market/admin" md5sum="43902e5b805d89fc1902376945ac39c3"/>
   <file name="security.tpl" path="/design/standard/templates/market/admin" md5sum="b3764beaa007ef23f4efb4be257d58ea"/>
-  <file name="sellers.tpl" path="/design/standard/templates/market/admin" md5sum="74258ce33ca027b772cc9d7393bd9737"/>
+  <file name="sellers.tpl" path="/design/standard/templates/market/admin" md5sum="3f4d9a47d6dd7d2ba1aabca27839ed5f"/>
   <file name="admin.tpl" path="/design/standard/templates/market" md5sum="50df2f9746b29dd4d4fc46985918f7a1"/>
   <file name="legal_nav.tpl" path="/design/standard/templates/market" md5sum="c71e56997fc2c25977bcce8ae2ea4004"/>
   <file name="page.tpl" path="/design/standard/templates/market" md5sum="1ac71ad0534dd5d9087298b39f5ef035"/>
   <file name="pages" path="/design/standard/templates/market" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="account.tpl" path="/design/standard/templates/market/pages" md5sum="1a6a7beaefb54703a22c8e143f5aefc6"/>
-  <file name="app.tpl" path="/design/standard/templates/market/pages" md5sum="18c1350f6717a9f1f899d05b28279fb5"/>
-  <file name="buy.tpl" path="/design/standard/templates/market/pages" md5sum="7500a8364f4128ee4835365b16a33b1a"/>
+  <file name="app.tpl" path="/design/standard/templates/market/pages" md5sum="2b4a70910b0b9ed6f9a166252155435b"/>
+  <file name="buy.tpl" path="/design/standard/templates/market/pages" md5sum="2e1a8fdac9decadb591136b3c5d8dcac"/>
+  <file name="invite.tpl" path="/design/standard/templates/market/pages" md5sum="d0c4fd329f48d2911cb47684af0c513d"/>
   <file name="invoice.tpl" path="/design/standard/templates/market/pages" md5sum="d73a2bb1181167931cafb58a8da3f55d"/>
   <file name="message.tpl" path="/design/standard/templates/market/pages" md5sum="fa8a83305d61b74a37ecf0a39ae05ca9"/>
   <file name="pay.tpl" path="/design/standard/templates/market/pages" md5sum="cd75e0074fa91a9e5c63e074acc5eca8"/>
   <file name="return.tpl" path="/design/standard/templates/market/pages" md5sum="d05e6e5b36b515796c73e8ad9894ad07"/>
-  <file name="seller.tpl" path="/design/standard/templates/market/pages" md5sum="acf8bf9b5f9d221fe26f3ee33dcd6755"/>
+  <file name="seller.tpl" path="/design/standard/templates/market/pages" md5sum="a430cf229c5ee4d6fff1fdb3e57ae7dc"/>
   <file name="signin.tpl" path="/design/standard/templates/market/pages" md5sum="fe5da8b172ada981cee2ea2e88937bf1"/>
   <file name="parts" path="/design/standard/templates/market" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="reviews.tpl" path="/design/standard/templates/market/parts" md5sum="ac1bcb181687641f1f9836c326e4aa8d"/>
   <file name="doc" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="ARCHITECTURE.md" path="/doc" md5sum="16ae145cdb60edf4ec84af8491d7cd2b"/>
-  <file name="CHANGELOG.md" path="/doc" md5sum="6a4d2433004269987917fe5c673a4df7"/>
-  <file name="COMMANDS.md" path="/doc" md5sum="8a3c4f215c0e98977ec465e914857b1a"/>
-  <file name="CONFIGURATION.md" path="/doc" md5sum="b7dbf0379329165b0334337ce4ba6c11"/>
+  <file name="CHANGELOG.md" path="/doc" md5sum="d3a74821dbd0efcfaa5ebfa4e7d7efa5"/>
+  <file name="COMMANDS.md" path="/doc" md5sum="26f45dc840772d60a89e5f106667831e"/>
+  <file name="CONFIGURATION.md" path="/doc" md5sum="49f926714be1f2806ac660deca6be38c"/>
   <file name="INSTALL.md" path="/doc" md5sum="43c2b4aa24a2a33da39ca7da16f897b0"/>
   <file name="LAUNCH.md" path="/doc" md5sum="fae8cb44087c377997b4d94c78d66caa"/>
   <file name="LICENSES.md" path="/doc" md5sum="02f5480f6d285f65eeb8da98b216f678"/>
-  <file name="MONEY.md" path="/doc" md5sum="364c5f4435e57133fcc51cd77ac7f2d8"/>
-  <file name="PAYMENTS.md" path="/doc" md5sum="e635a4983a8815e09c73dc2e6e721bbd"/>
-  <file name="SELLERS.md" path="/doc" md5sum="a99a01c8f3125052ca4284308b30f55e"/>
+  <file name="MONEY.md" path="/doc" md5sum="d76e7323439561a2b4de71d7975c747b"/>
+  <file name="PAYMENTS.md" path="/doc" md5sum="b5d5f81957e5435cbd2933fc2c8ff5dc"/>
+  <file name="SELLERS.md" path="/doc" md5sum="d3ed48f2f62ab2666bce9565d63e41f8"/>
   <file name="SELLER_HANDBOOK.md" path="/doc" md5sum="d0c474ae65d6624d810f9b29eac44aa9"/>
   <file name="TESTING.md" path="/doc" md5sum="5eafccbee61273de9953fad16a64c49f"/>
   <file name="ger-de" path="/doc" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="licensing.md" path="/doc/ger-de" md5sum="5ce19a0ac7f90732558068482b82380d"/>
-  <file name="seller-guide.md" path="/doc/ger-de" md5sum="6174f7d92d8032672794f1aa7a76c54d"/>
+  <file name="seller-guide.md" path="/doc/ger-de" md5sum="9e5d407c9df4b80d5b45e770966f2ac5"/>
   <file name="licensing.md" path="/doc" md5sum="4c98b7de70f6df121362b8c66c98180a"/>
-  <file name="seller-guide.md" path="/doc" md5sum="0eb27f4696ad16b2f2c8a4ecf91f5b6d"/>
-  <file name="extension.xml" md5sum="6a88aab5aebde53867ec8af640da68b4"/>
-  <file name="ezinfo.php" md5sum="34176d7766800b6e84ff4418cb087112"/>
+  <file name="seller-guide.md" path="/doc" md5sum="9a1b9d71521260492b9c4d285a7feb34"/>
+  <file name="extension.xml" md5sum="004b7418fca9622173c66cbaad93aa0e"/>
+  <file name="ezinfo.php" md5sum="18f83849287ef00901f720f4cfea8fc1"/>
   <file name="modules" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="market" path="/modules" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="account.php" path="/modules/market" md5sum="2f913f53a691b1ce0b048c1fa3d6c51e"/>
   <file name="action.php" path="/modules/market" md5sum="7d137b8c73b9161f04223cb5578f4928"/>
-  <file name="admin.php" path="/modules/market" md5sum="dc8a38c68b89841aeb76992b14d1b1f3"/>
+  <file name="admin.php" path="/modules/market" md5sum="419f8c5cafa2423df30f129ee48ce6e9"/>
   <file name="api.php" path="/modules/market" md5sum="1d09c8ef67e167721763791a1331e8e4"/>
-  <file name="app.php" path="/modules/market" md5sum="63504e7cd5f83eaf1bf35b894a7c3529"/>
-  <file name="buy.php" path="/modules/market" md5sum="19a880fb3a73471e63ae4b6822e18a2f"/>
+  <file name="app.php" path="/modules/market" md5sum="9a8adad2c5664cdc659c8a07359fcafe"/>
+  <file name="buy.php" path="/modules/market" md5sum="1a58024fc5fa091b9e7119cbb2a1d81e"/>
   <file name="cancel.php" path="/modules/market" md5sum="ed4f615535e1c86bfcc51f4c6d0abf78"/>
   <file name="checkout.php" path="/modules/market" md5sum="28762ffef9ca9604bae1c1417a7d768c"/>
   <file name="download.php" path="/modules/market" md5sum="c63afc2d70f54d58661ec8f537ec4eec"/>
+  <file name="invite.php" path="/modules/market" md5sum="0368d1baf97a5101f2026025803ca391"/>
   <file name="invoice.php" path="/modules/market" md5sum="b589683c017601c1aed36a17aea685b8"/>
-  <file name="module.php" path="/modules/market" md5sum="6dc521ddbd28fb2587847794702c9881"/>
+  <file name="module.php" path="/modules/market" md5sum="7ecedcefa7e386ff3e505d5e52869655"/>
   <file name="pay.php" path="/modules/market" md5sum="fb1ce752fab632417cee4262d9d33593"/>
   <file name="registrykeys.php" path="/modules/market" md5sum="4d4d8e73f50f181927ac558a025fa801"/>
   <file name="return.php" path="/modules/market" md5sum="1c7a1d0aba4ea040bd96c6a763ac0d97"/>
-  <file name="seller.php" path="/modules/market" md5sum="0a4336936053f61a4150e55cb56270cb"/>
+  <file name="screenshot.php" path="/modules/market" md5sum="cb4e39b068feb0ddf0435e198554ec68"/>
+  <file name="seller.php" path="/modules/market" md5sum="4a0fc118f6616ac1f5a37e81a491a839"/>
   <file name="webhook.php" path="/modules/market" md5sum="5d93344d8d77230c805e3f1383eece1b"/>
   <file name="phpunit.xml.dist" md5sum="bdff03ed1a42d541530d44895b3a2ce9"/>
   <file name="settings" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="appmarket.ini.append.php" path="/settings" md5sum="28da84fe24241f1ee9fbfb80c3fb9a41"/>
+  <file name="appmarket.ini.append.php" path="/settings" md5sum="31e04679b8957dd5d338ce47c481c51a"/>
   <file name="design.ini.append.php" path="/settings" md5sum="9c271659e64d49de8bede4834e7791f2"/>
   <file name="expqueue.ini.append.php" path="/settings" md5sum="c30149be891138c028b194b8354d04fa"/>
   <file name="menu.ini.append.php" path="/settings" md5sum="a51bd808af29bbf074de3bab794c3e9b"/>
   <file name="module.ini.append.php" path="/settings" md5sum="bc087d1d6fa09685d3f0f8cda2cdb91b"/>
   <file name="override.ini.append.php" path="/settings" md5sum="1feb445eeccc29e15010900e3a399d07"/>
-  <file name="site.ini.append.php" path="/settings" md5sum="1c42722e8075e73f5d3685c6016d00ba"/>
+  <file name="site.ini.append.php" path="/settings" md5sum="338a51bf63ae9c7239a9a2453fd72993"/>
   <file name="share" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="db_schema.dba" path="/share" md5sum="52489ab130497399f6e2b519563b85f4"/>
+  <file name="db_schema.dba" path="/share" md5sum="b4c24f42c8a343a170b7867751747cad"/>
   <file name="systemd" path="/share" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="exp-appmarket-daily@.service" path="/share/systemd" md5sum="f50160ba571a6763f884f268e506f02f"/>
   <file name="exp-appmarket-daily@.timer" path="/share/systemd" md5sum="1f2bf9d051e72fdfbbcedd4286c49e54"/>
   <file name="sql" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="mongodb" path="/sql" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="schema.json" path="/sql/mongodb" md5sum="55cc7f7293e3bbff9f6115100af84ee8"/>
-  <file name="upgrade.json" path="/sql/mongodb" md5sum="de4d13a727c05b208e13ba05c2a3c895"/>
+  <file name="schema.json" path="/sql/mongodb" md5sum="878876d577e25a6a9553ea7533c75538"/>
+  <file name="upgrade.json" path="/sql/mongodb" md5sum="1dac29785f50908595eb9ec96372b6d2"/>
   <file name="mysql" path="/sql" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="schema.sql" path="/sql/mysql" md5sum="0748be45a44b2b854ea27ed85a46f1f2"/>
-  <file name="upgrade.sql" path="/sql/mysql" md5sum="7653db9b22dcb88da07a920eef270594"/>
+  <file name="schema.sql" path="/sql/mysql" md5sum="5b81f14094a8dfc8bf94cd2e35dcbe8d"/>
+  <file name="upgrade.sql" path="/sql/mysql" md5sum="b441691b14f63d1d064d0e8c5dfef22f"/>
   <file name="oracle" path="/sql" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="schema.sql" path="/sql/oracle" md5sum="93b8475fbd64c73f348f2a7e02e04b1b"/>
-  <file name="upgrade.sql" path="/sql/oracle" md5sum="1efae4d4b58a31a2a54848207fe885d1"/>
+  <file name="schema.sql" path="/sql/oracle" md5sum="37ab4d10e467a325d11126de500999db"/>
+  <file name="upgrade.sql" path="/sql/oracle" md5sum="139a4aa7afe83d542885c53fb90921d5"/>
   <file name="postgresql" path="/sql" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="schema.sql" path="/sql/postgresql" md5sum="9c73f64623b18e45fd439554dd86520a"/>
-  <file name="upgrade.sql" path="/sql/postgresql" md5sum="374ef57b36f3592e48765307237ade79"/>
+  <file name="schema.sql" path="/sql/postgresql" md5sum="03cc9f035fd42bd0b30af251c019dcfd"/>
+  <file name="upgrade.sql" path="/sql/postgresql" md5sum="ca62260dedd4efe50ed36b7f5d8122d8"/>
   <file name="sqlite" path="/sql" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="schema.sql" path="/sql/sqlite" md5sum="f1411f00af48faae6255da307bc7cc67"/>
-  <file name="upgrade.sql" path="/sql/sqlite" md5sum="1a0935260969d096cf63ba7d8479b338"/>
+  <file name="schema.sql" path="/sql/sqlite" md5sum="8b1b98910c79b0cef97ce5d96b6cdee8"/>
+  <file name="upgrade.sql" path="/sql/sqlite" md5sum="da3baaefd38a2c391d1009e63ee1caa0"/>
   <file name="tests" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
-  <file name="bootstrap.php" path="/tests" md5sum="02b7a677adb91a401716f399b70295c9"/>
+  <file name="bootstrap.php" path="/tests" md5sum="77b8fd7a7bca11f54f997d60e9e7b01c"/>
   <file name="sandbox" path="/tests" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="provider-sandbox.php" path="/tests/sandbox" md5sum="11fa93d146c057f3d33a400418603336"/>
   <file name="unit" path="/tests" md5sum="d41d8cd98f00b204e9800998ecf8427e" type="dir"/>
   <file name="BundleTest.php" path="/tests/unit" md5sum="aa0d9a72e7017d571c5def400acf8d56"/>
   <file name="MoneyAndSplitTest.php" path="/tests/unit" md5sum="6f072878f7d7a0696a8c28a7f56149e7"/>
   <file name="ProvidersTest.php" path="/tests/unit" md5sum="be07608384e94973769c33f5f6095097"/>
-  <file name="SchemaAndStylingTest.php" path="/tests/unit" md5sum="c270a9687d79c9ba2b99d2bf57ecea50"/>
-  <file name="SellerCommissionTest.php" path="/tests/unit" md5sum="8736790c371c7cb7a3ea6e87e87ec986"/>
+  <file name="SchemaAndStylingTest.php" path="/tests/unit" md5sum="ce6471541c39cb9234f8c6cafe451736"/>
+  <file name="SellerCommissionTest.php" path="/tests/unit" md5sum="318f85cc9c77fd65869a5c53e7fecea3"/>
+  <file name="SellerOnboardingTest.php" path="/tests/unit" md5sum="72319dab0e46352f5a127acfe6612f8f"/>
   <file name="SignedUrlScoreTest.php" path="/tests/unit" md5sum="60f88f0176a6738de980450a1b558f58"/>
   <file name="TaxPricingTest.php" path="/tests/unit" md5sum="21bc4f9107cbdfbc466c61edb829a192"/>
 </extension>

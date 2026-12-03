@@ -13,7 +13,13 @@ hosted payment page, so no card or wallet data ever reaches the store.
   `customer.subscription.deleted` (ended), `charge.refunded`. `Stripe-Signature` is checked (HMAC-SHA256 of
   `<t>.<body>`, 300 s tolerance).
 - Refunds: `POST /v1/refunds` on the payment intent. Cancelling sets `cancel_at_period_end`.
-- Seller payouts: Connect transfers to the seller's `acct_` account.
+- Seller payouts: Connect transfers to the seller's `acct_` account. Onboarding from the seller profile: `POST
+  /v1/accounts` (Express, the seller's country, `capabilities[transfers]`, `tos_acceptance[service_agreement]=recipient`
+  when the country is not the platform's), `POST /v1/account_links` (`account_onboarding`; return
+  `market/seller/connected`, refresh `market/seller/reconnect`), `GET /v1/accounts/<id>`: verified when
+  `payouts_enabled` and `transfers` is `active`. `account.updated` (a Connect event) updates the state when the platform
+  sends it to the market's webhook; otherwise the return, the daily run and `seller stripe-refresh` do.
+- A provider is offered at checkout only when the store has its keys (`isConfigured()`).
 
 ## PayPal
 

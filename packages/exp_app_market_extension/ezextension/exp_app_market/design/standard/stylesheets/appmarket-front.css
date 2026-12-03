@@ -174,4 +174,31 @@
   .expmkt-legal-side { position: static; }
 }
 
-@media print { .expmkt-top, .expmkt-nav, .expmkt-btn, .expmkt-legal-side { display: none; } .expmkt-card { border: 0; } .expmkt-legal-layout { display: block; } }
+
+
+/* the app page: the description in two languages, the language switch, the screenshots */
+.expmkt-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--expmkt-space-3); }
+.expmkt-langswitch { display: flex; gap: var(--expmkt-space-2); }
+.expmkt-langswitch a { padding: 0 var(--expmkt-space-2); border: 1px solid var(--expmkt-line); border-radius: var(--expmkt-radius); color: var(--expmkt-accent); text-decoration: none; }
+.expmkt-langswitch a[aria-current="true"] { background: var(--expmkt-accent); border-color: var(--expmkt-accent); color: var(--expmkt-on-accent); }
+[data-expmkt-lang-text][hidden] { display: none; }
+.expmkt-app .expmkt-prose { max-width: 46rem; }
+.expmkt-app .expmkt-prose code, .expmkt-muted code { font-family: var(--expmkt-mono); overflow-wrap: anywhere; }
+.expmkt-shots { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--expmkt-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.expmkt-shot { margin: 0; }
+.expmkt-shot a { display: block; border: 1px solid var(--expmkt-line); border-radius: var(--expmkt-radius); overflow: hidden; background: var(--expmkt-bg); }
+.expmkt-shot a:focus-visible { outline: 2px solid var(--expmkt-accent); outline-offset: 2px; }
+.expmkt-shot img { display: block; width: 100%; height: auto; }
+.expmkt-shot figcaption { margin-top: var(--expmkt-space-2); color: var(--expmkt-muted); font-size: 0.9rem; }
+
+/* the seller profile: steps, the Stripe connection, the tax rules made for the seller */
+.expmkt-steps { margin: 0 0 var(--expmkt-space-4); padding-inline-start: var(--expmkt-space-5); line-height: 1.7; }
+.expmkt-steps li.is-done { color: var(--expmkt-muted); }
+.expmkt-steps li.is-done::marker { color: var(--expmkt-ok); }
+.expmkt-form .expmkt-hint { color: var(--expmkt-muted); font-size: 0.9rem; }
+.expmkt-form details { border: 1px solid var(--expmkt-line); border-radius: var(--expmkt-radius); padding: var(--expmkt-space-3); }
+.expmkt-form summary { cursor: pointer; color: var(--expmkt-accent); }
+.expmkt-taxlist { margin: var(--expmkt-space-2) 0 0; padding-inline-start: var(--expmkt-space-5); }
+.expmkt-stripe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--expmkt-space-3); }
+
+@media print { .expmkt-top, .expmkt-nav, .expmkt-btn, .expmkt-legal-side, .expmkt-langswitch { display: none; } .expmkt-card { border: 0; } .expmkt-legal-layout { display: block; } }

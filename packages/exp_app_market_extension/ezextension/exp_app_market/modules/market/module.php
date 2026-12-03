@@ -13,7 +13,9 @@
  *   market/invoice/<id>             one invoice (buyer, seller or staff)
  *   market/download/<license>/<v>   a signed, expiring manual download
  *   market/action                   POST: review, refund request, escalation, cancel a subscription, download link
- *   market/seller[/<tab>]           the seller dashboard (policy market/sell)
+ *   market/seller[/<tab>]           the seller dashboard (policy market/sell); tabs connect, connected, reconnect: Stripe Connect
+ *   market/invite/<seller>/<expires>/<token>/<sig>  a seller's invite: takes over a seller record waiting for its owner
+ *   market/screenshot/<app>/<n>     a screenshot of an app's page, from the store's storage
  *   market/admin[/<tab>]            the store's administration (policy market/admin)
  *   market/api/<action>             JSON for a buyer's site: claim (the key of a purchase made from its admin)
  *   market/registrykeys             the registry side of the remote key issuer (signed; [Registry] Role=registry)
@@ -26,7 +28,7 @@
 $Module = array( 'name' => 'App Market', 'variable_params' => true );
 
 $ViewList = array();
-$ViewList['app'] = array( 'script' => 'app.php', 'functions' => array( 'read' ), 'params' => array( 'AppID' ) );
+$ViewList['app'] = array( 'script' => 'app.php', 'functions' => array( 'read' ), 'params' => array( 'AppID' ), 'unordered_params' => array( 'lang' => 'Lang' ) );
 $ViewList['buy'] = array( 'script' => 'buy.php', 'functions' => array( 'buy' ), 'params' => array( 'AppID' ),
                           'unordered_params' => array( 'return' => 'Return', 'tier' => 'Tier' ) );
 $ViewList['checkout'] = array( 'script' => 'checkout.php', 'functions' => array( 'buy' ), 'params' => array() );
@@ -45,6 +47,8 @@ $ViewList['admin'] = array( 'script' => 'admin.php', 'functions' => array( 'admi
                             'params' => array( 'Tab' ) );
 $ViewList['api'] = array( 'script' => 'api.php', 'params' => array( 'Action' ), 'unordered_params' => array( 'vendor' => 'Vendor', 'package' => 'Package' ) );
 $ViewList['registrykeys'] = array( 'script' => 'registrykeys.php', 'params' => array() );
+$ViewList['invite'] = array( 'script' => 'invite.php', 'params' => array( 'SellerID', 'Expires', 'Token', 'Sig' ) );
+$ViewList['screenshot'] = array( 'script' => 'screenshot.php', 'params' => array( 'AppID', 'Number' ) );
 
 $FunctionList = array();
 // See the store's app pages and invoices of one's own (anonymous users too, for app pages)

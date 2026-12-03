@@ -14,7 +14,13 @@ human review (`ReviewDays[]`).
 
 Set by store staff only, for one seller, and recorded in the event record: an own commission (0 to 100 %, before the
 level's rate) and a waived partner requirement (the seller sells without a subscription and the daily check hides
-nothing); see [MONEY.md](MONEY.md). A seller record may wait for its owner's account (`seller new`, then `seller owner`).
+nothing); see [MONEY.md](MONEY.md). A seller record may wait for its owner's account (`seller new`), and is handed
+over by an invite link the owner opens (`seller invite <seller id>`: signed, single use, 14 days; the owner creates an
+account or signs in and takes the record, and gets the role "App Market Seller") or by staff (`seller owner`). While the
+owner completes the profile, staff may back the sales (`seller provisional <seller id> yes`): the apps stay on sale while
+only the owner's parts are open (address and country, the payout account, the seller agreement), sales are recorded to
+the seller, payouts wait for the verified payout account, and the app page shows the store's support address until the
+seller gives one.
 
 ## Review
 

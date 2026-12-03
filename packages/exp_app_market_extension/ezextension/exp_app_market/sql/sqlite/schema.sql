@@ -1,4 +1,4 @@
--- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_event (sqlite).
+-- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_vatcheck, expmkt_event (sqlite).
 -- Generated from expAppMarketSchema::definition() by bin/php/install-schema.php --write-files with the kernel's
 -- schema handler; ./console ext:exp_app_market:install-schema creates the same tables in a running installation.
 
@@ -11,6 +11,8 @@ CREATE TABLE expmkt_seller (
   email varchar(255) NOT NULL DEFAULT '',
   holdback_percent INTEGER(11) NOT NULL DEFAULT '0',
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invite_expires INTEGER(11) NOT NULL DEFAULT '0',
+  invite_hash varchar(64) NOT NULL DEFAULT '',
   invoice_prefix varchar(16) NOT NULL DEFAULT '',
   invoice_seq INTEGER(11) NOT NULL DEFAULT '0',
   legal_name varchar(255) NOT NULL DEFAULT '',
@@ -22,11 +24,15 @@ CREATE TABLE expmkt_seller (
   payout_account varchar(255) NOT NULL DEFAULT '',
   payout_method varchar(16) NOT NULL DEFAULT '',
   payout_verified INTEGER(11) NOT NULL DEFAULT '0',
+  provisional INTEGER(11) NOT NULL DEFAULT '0',
   score INTEGER(11) NOT NULL DEFAULT '0',
   score_data longtext,
   state varchar(16) NOT NULL DEFAULT 'pending',
   store varchar(32) NOT NULL DEFAULT '',
   strikes INTEGER(11) NOT NULL DEFAULT '0',
+  stripe_checked INTEGER(11) NOT NULL DEFAULT '0',
+  stripe_state varchar(16) NOT NULL DEFAULT '',
+  support_email varchar(255) NOT NULL DEFAULT '',
   tax_id varchar(64) NOT NULL DEFAULT '',
   tax_rules longtext,
   terms_accepted INTEGER(11) NOT NULL DEFAULT '0',
@@ -44,6 +50,7 @@ CREATE TABLE expmkt_app (
   created INTEGER(11) NOT NULL DEFAULT '0',
   currency varchar(3) NOT NULL DEFAULT 'USD',
   description longtext,
+  description_de longtext,
   featured INTEGER(11) NOT NULL DEFAULT '0',
   guarantee longtext,
   hidden_reason varchar(255) NOT NULL DEFAULT '',
@@ -60,6 +67,7 @@ CREATE TABLE expmkt_app (
   reviewed_version varchar(64) NOT NULL DEFAULT '',
   sale_price INTEGER(11) NOT NULL DEFAULT '0',
   sale_until INTEGER(11) NOT NULL DEFAULT '0',
+  screenshots longtext,
   security_days INTEGER(11) NOT NULL DEFAULT '0',
   seller_id INTEGER(11) NOT NULL DEFAULT '0',
   slug varchar(191) NOT NULL DEFAULT '',
@@ -67,6 +75,7 @@ CREATE TABLE expmkt_app (
   state varchar(16) NOT NULL DEFAULT 'draft',
   store varchar(32) NOT NULL DEFAULT '',
   summary varchar(500) NOT NULL DEFAULT '',
+  summary_de varchar(500) NOT NULL DEFAULT '',
   support_channel varchar(255) NOT NULL DEFAULT '',
   support_hours INTEGER(11) NOT NULL DEFAULT '0',
   tiers longtext,
@@ -286,6 +295,16 @@ CREATE TABLE expmkt_mail (
 );
 
 CREATE  INDEX expmkt_mail_state ON expmkt_mail  ( state, created );
+CREATE TABLE expmkt_vatcheck (
+  checked INTEGER(11) NOT NULL DEFAULT '0',
+  created INTEGER(11) NOT NULL DEFAULT '0',
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  modified INTEGER(11) NOT NULL DEFAULT '0',
+  state varchar(16) NOT NULL DEFAULT '',
+  vat_id varchar(32) NOT NULL DEFAULT ''
+);
+
+CREATE  UNIQUE INDEX expmkt_vatcheck_id ON expmkt_vatcheck  ( vat_id );
 CREATE TABLE expmkt_event (
   app_id INTEGER(11) NOT NULL DEFAULT '0',
   created INTEGER(11) NOT NULL DEFAULT '0',

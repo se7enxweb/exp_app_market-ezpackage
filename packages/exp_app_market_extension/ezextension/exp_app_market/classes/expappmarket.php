@@ -193,6 +193,13 @@ class expAppMarket
         return self::publicURL() . '/' . $path;
     }
 
+    /** @return string the store's support address: [Market] SupportEmail, else the store's mail sender */
+    public static function supportEmail()
+    {
+        $address = trim( (string) self::setting( 'Market', 'SupportEmail', '' ) );
+        return $address !== '' ? $address : trim( (string) self::setting( 'Mail', 'Sender', '' ) );
+    }
+
     /** @return string the "Get it hosted" link of the 7x hosting product */
     public static function hostingURL()
     {

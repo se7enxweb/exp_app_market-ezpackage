@@ -1,10 +1,12 @@
-{* An app's page: price, warranty, support, guarantees, compatibility, quality, seller score, reviews (verified buyers
-   and community kept apart), Buy, "Get it hosted". *}
-<article class="expmkt-app">
+{* An app's page: price, the long description in English and German (the visitor's language: (lang)/en|de, else the
+   siteaccess's, and javascript/appmarket.js follows the browser's language), screenshots, warranty, support, guarantees,
+   compatibility, quality, seller score, reviews (verified buyers and community kept apart), Buy, "Get it hosted". *}
+<article class="expmkt-app" data-expmkt-lang="{$lang|wash}">
     <header class="expmkt-apphead">
         <div>
             <h1 class="expmkt-h1">{$app.title|wash}</h1>
-            <p class="expmkt-muted">{$app.summary|wash}</p>
+            <p class="expmkt-muted" lang="en" data-expmkt-lang-text="en" {if and( eq( $shown_lang, 'de' ), $app.summary_de )}hidden{/if}>{$app.summary|wash}</p>
+            {if $app.summary_de}<p class="expmkt-muted" lang="de" data-expmkt-lang-text="de" {if eq( $shown_lang, 'en' )}hidden{/if}>{$app.summary_de|wash}</p>{/if}
             <p class="expmkt-muted">{'Package'|i18n( 'extension/exp_app_market' )}: <code>{$app.package_name|wash}</code>
                {if $seller}&middot; {'Sold by'|i18n( 'extension/exp_app_market' )} {$seller.legal_name|wash}{if $seller.level_name} ({$seller.level_name|wash} {if eq( $seller.store, 'se7enx' )}7x{else}Exponential{/if} Partner){/if}{/if}</p>
         </div>
@@ -22,6 +24,36 @@
             <a class="expmkt-btn" href="{$hosting_url|wash}" rel="noopener">{'Get it hosted'|i18n( 'extension/exp_app_market' )}</a>
         </div>
     </header>
+
+    {if or( $app.description_html, $app.has_german )}
+    <section class="expmkt-card" aria-labelledby="expmkt-about-title">
+        <div class="expmkt-cardhead">
+            <h2 class="expmkt-h2" id="expmkt-about-title">{'About this app'|i18n( 'extension/exp_app_market' )}</h2>
+            {if $app.has_german}
+            <nav class="expmkt-langswitch" aria-label="{'Language of the description'|i18n( 'extension/exp_app_market' )}">
+                <a href={concat( 'market/app/', $app.id, '/(lang)/en' )|ezurl} lang="en" hreflang="en" data-expmkt-lang-link="en" {if eq( $shown_lang, 'en' )}aria-current="true"{/if}>English</a>
+                <a href={concat( 'market/app/', $app.id, '/(lang)/de' )|ezurl} lang="de" hreflang="de" data-expmkt-lang-link="de" {if eq( $shown_lang, 'de' )}aria-current="true"{/if}>Deutsch</a>
+            </nav>
+            {/if}
+        </div>
+        <div class="expmkt-prose" lang="en" data-expmkt-lang-text="en" {if eq( $shown_lang, 'de' )}hidden{/if}>{$app.description_html}</div>
+        {if $app.has_german}<div class="expmkt-prose" lang="de" data-expmkt-lang-text="de" {if eq( $shown_lang, 'en' )}hidden{/if}>{$app.description_de_html}</div>{/if}
+    </section>
+    {/if}
+
+    {if $app.screenshot_list|count}
+    <section class="expmkt-card" aria-labelledby="expmkt-shots-title">
+        <h2 class="expmkt-h2" id="expmkt-shots-title">{'Screenshots'|i18n( 'extension/exp_app_market' )}</h2>
+        <ul class="expmkt-shots">
+        {foreach $app.screenshot_list as $s}
+            <li><figure class="expmkt-shot">
+                <a href={$s.url|ezurl}><img src={$s.url|ezurl} width="{$s.width}" height="{$s.height}" alt="{$s.caption|wash}" loading="lazy" decoding="async" /></a>
+                {if $s.caption}<figcaption><span lang="en" data-expmkt-lang-text="en" {if and( eq( $shown_lang, 'de' ), $s.caption_de )}hidden{/if}>{$s.caption|wash}</span>{if $s.caption_de}<span lang="de" data-expmkt-lang-text="de" {if eq( $shown_lang, 'en' )}hidden{/if}>{$s.caption_de|wash}</span>{/if}</figcaption>{/if}
+            </figure></li>
+        {/foreach}
+        </ul>
+    </section>
+    {/if}
 
     {if $tiers|count}
     <section class="expmkt-card">
@@ -42,7 +74,7 @@
         <h2 class="expmkt-h2">{'Warranty, support and guarantees'|i18n( 'extension/exp_app_market' )}</h2>
         <ul class="expmkt-list">{foreach $guarantees as $g}<li>{$g|wash}</li>{/foreach}</ul>
         <dl class="expmkt-facts">
-            <div><dt>{'Support'|i18n( 'extension/exp_app_market' )}</dt><dd>{$app.support_channel|wash}, {'first answer within'|i18n( 'extension/exp_app_market' )} {$app.support_hours} h</dd></div>
+            <div><dt>{'Support'|i18n( 'extension/exp_app_market' )}</dt><dd>{$app.support_channel|wash}{if $support_address}: <a href="mailto:{$support_address|wash}">{$support_address|wash}</a>{if $store_support} ({'the store\'s support'|i18n( 'extension/exp_app_market' )}){/if}{/if}, {'first answer within'|i18n( 'extension/exp_app_market' )} {$app.support_hours} h</dd></div>
             <div><dt>{'Updates'|i18n( 'extension/exp_app_market' )}</dt><dd>{$upgrade_text|wash}</dd></div>
             <div><dt>{'License'|i18n( 'extension/exp_app_market' )}</dt><dd>{'Bound to your account, every site you own; installed with Composer and your key. The app never phones home.'|i18n( 'extension/exp_app_market' )}</dd></div>
             <div><dt>{'Source'|i18n( 'extension/exp_app_market' )}</dt><dd>{if $app.private_source}{'Private package (licensed downloads only)'|i18n( 'extension/exp_app_market' )}{else}GPLv2+{/if}</dd></div>
@@ -87,3 +119,4 @@
     </section>
     {/if}
 </article>
+{if $app.has_german}<script src={'javascript/appmarket.js'|ezdesign}></script>{/if}

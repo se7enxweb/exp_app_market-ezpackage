@@ -16,6 +16,11 @@ class SellerCommissionTest extends PHPUnit\Framework\TestCase
         $GLOBALS['expmkt_stored'] = array();
     }
 
+    protected function tearDown(): void
+    {
+        expAppMarketHttp::$transport = null;
+    }
+
     private function seller( array $values = array() )
     {
         return new expAppMarketSeller( $values + array( 'id' => 5, 'store' => 'exponential', 'user_id' => 42, 'state' => 'active',
@@ -127,6 +132,8 @@ class SellerCommissionTest extends PHPUnit\Framework\TestCase
 
     public function testCheckoutPreviewShowsTheSplitAndTheTaxLines()
     {
+        // VIES confirms the VAT ids of this test (no network in the tests)
+        expAppMarketHttp::$transport = function () { return array( 200, array(), '{"isValid":true,"userError":"VALID"}' ); };
         $seller = $this->seller( array( 'tax_rules' => json_encode( array( 'DE' => array( 'rate' => 19, 'label' => 'USt.' ),
                                                                          'EU' => array( 'rate' => 0, 'label' => 'Reverse charge', 'business_only' => true ),
                                                                          '*' => array( 'rate' => 0, 'label' => '' ) ) ) ) );

@@ -13,6 +13,9 @@ PolicyOmitList[]=market/registrykeys
 PolicyOmitList[]=market/app
 PolicyOmitList[]=market/account
 PolicyOmitList[]=market/seller
+# the invite works for a visitor who is not signed in yet (signed, single use); screenshots are public like app pages
+PolicyOmitList[]=market/invite
+PolicyOmitList[]=market/screenshot
 
 [RegionalSettings]
 TranslationExtensions[]=exp_app_market

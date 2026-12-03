@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.0.2 (2026-12-03)
+
+- Added: An invite link for a seller record that waits for its owner (`seller invite <seller id> [--days=]`, or the
+  Market admin's Sellers page): signed (HMAC with the market's signing secret), single use (only its hash is kept),
+  expiring (`[Sellers] InviteDays`, 14). Opening it lets the owner create an account or sign in and take over the seller
+  record with one button; the account gets the role "App Market Seller" (made when missing). No staff step.
+- Added: Store backing while a seller completes the profile (`seller provisional <seller id> yes|no`, or the Sellers
+  page): the seller's listed apps stay on sale while only the owner's parts are open (address and country, the payout
+  account, the seller agreement, the owner's account); sales are recorded to the seller and payouts wait until the
+  payout account is verified. Recorded in the event record.
+- Added: Stripe Connect onboarding from the seller profile: "Connect Stripe" opens an Express connected account in the
+  seller's country (with the recipient service agreement when that is not the platform's country) and Stripe's hosted
+  onboarding (Account Link); on the return the market reads the account and the payout account counts as verified when
+  Stripe can pay it out (payouts enabled, transfers active). The daily run, `seller stripe-refresh`, the admin's "Ask
+  Stripe again" and the `account.updated` webhook keep the state current. Staff no longer tick "payout verified" for a
+  Stripe connected account.
+- Added: The VIES check of EU VAT ids at checkout (and in `preview`): only a confirmed id makes a buyer a business
+  (reverse charge); an unknown id stops the checkout with a clear message. Answers are kept in the new table
+  expmkt_vatcheck (valid 30 days, invalid 24 hours). When VIES does not answer, an id of the right form is accepted
+  (fail-open), recorded as `vies_unavailable` and written to the log, and the tax line says the id was not confirmed;
+  `[Vies] FailOpen=disabled` refuses instead.
+- Added: Default tax rules from the seller's country, made for the seller and made again when the country changes:
+  domestic VAT, EU business buyers by reverse charge, EU consumers the VAT of their country (one-stop shop), no tax
+  elsewhere. A seller without rules no longer charges every buyer 0.
+- Added: The app page shows the long description, a German summary and description (the visitor's choice, the
+  siteaccess's language, or the browser's language), and screenshots kept in the store's storage through the cluster
+  file handler and served by `market/screenshot/<app>/<n>`; `app --summary-de= --description-de-file=
+  --screenshot=<file> --caption= --caption-de= --screenshots-clear`.
+- Added: The app page shows the seller's support address, or the store's (`[Market] SupportEmail`, else the mail
+  sender) until the seller gives one; the profile has a support e-mail.
+- Updated: The tax rules take one rule or a list of rules per key, and the rate `"buyer"` (the standard VAT of the
+  buyer's country, `[Tax] StandardRate[]` overrides one), so OSS for consumers and reverse charge for businesses live
+  side by side under "EU". Rules of 1.0.1 read as before.
+- Updated: The seller profile is simple: details, support e-mail, the seller agreement, the tax rules in words (the JSON
+  behind "Tax rules"), PayPal only as an alternative, and the Stripe connection.
+- Updated: The checkout offers only payment methods the store has keys for; with none it says the store is still
+  setting them up. `status` marks an enabled provider without keys.
+- Updated: Table upgrade: expmkt_seller.invite_hash, invite_expires, provisional, support_email, stripe_state,
+  stripe_checked; expmkt_app.summary_de, description_de, screenshots; the table expmkt_vatcheck (`install-schema`).
+- Updated: `preview --seller-country=<XX>` shows a checkout as if the seller were in that country (nothing stored).
+- Fixed: A screenshot is sent without closing the output buffers (Velocity held the worker until its request timeout).
+- Fixed: A seller whose country Stripe refuses for the store's platform (cross-border payouts not enabled) gets a clear
+  message, and the store's staff a ticket.
+
+
 ## 1.0.1 (2026-12-02)
 
 - Added: A seller's own commission, set by store staff only (Market admin > Sellers, or `seller commission <seller id>

@@ -1,4 +1,4 @@
--- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_event (mysql).
+-- exp_app_market: the tables expmkt_seller, expmkt_app, expmkt_purchase, expmkt_license, expmkt_refund, expmkt_payout, expmkt_review, expmkt_invoice, expmkt_strike, expmkt_stat, expmkt_mail, expmkt_vatcheck, expmkt_event (mysql).
 -- Generated from expAppMarketSchema::definition() by bin/php/install-schema.php --write-files with the kernel's
 -- schema handler; ./console ext:exp_app_market:install-schema creates the same tables in a running installation.
 
@@ -11,6 +11,8 @@ CREATE TABLE expmkt_seller (
   email varchar(255) NOT NULL DEFAULT '',
   holdback_percent int(11) NOT NULL DEFAULT '0',
   id int(11) NOT NULL AUTO_INCREMENT,
+  invite_expires int(11) NOT NULL DEFAULT '0',
+  invite_hash varchar(64) NOT NULL DEFAULT '',
   invoice_prefix varchar(16) NOT NULL DEFAULT '',
   invoice_seq int(11) NOT NULL DEFAULT '0',
   legal_name varchar(255) NOT NULL DEFAULT '',
@@ -22,11 +24,15 @@ CREATE TABLE expmkt_seller (
   payout_account varchar(255) NOT NULL DEFAULT '',
   payout_method varchar(16) NOT NULL DEFAULT '',
   payout_verified int(11) NOT NULL DEFAULT '0',
+  provisional int(11) NOT NULL DEFAULT '0',
   score int(11) NOT NULL DEFAULT '0',
   score_data longtext,
   state varchar(16) NOT NULL DEFAULT 'pending',
   store varchar(32) NOT NULL DEFAULT '',
   strikes int(11) NOT NULL DEFAULT '0',
+  stripe_checked int(11) NOT NULL DEFAULT '0',
+  stripe_state varchar(16) NOT NULL DEFAULT '',
+  support_email varchar(255) NOT NULL DEFAULT '',
   tax_id varchar(64) NOT NULL DEFAULT '',
   tax_rules longtext,
   terms_accepted int(11) NOT NULL DEFAULT '0',
@@ -45,6 +51,7 @@ CREATE TABLE expmkt_app (
   created int(11) NOT NULL DEFAULT '0',
   currency varchar(3) NOT NULL DEFAULT 'USD',
   description longtext,
+  description_de longtext,
   featured int(11) NOT NULL DEFAULT '0',
   guarantee longtext,
   hidden_reason varchar(255) NOT NULL DEFAULT '',
@@ -61,6 +68,7 @@ CREATE TABLE expmkt_app (
   reviewed_version varchar(64) NOT NULL DEFAULT '',
   sale_price int(11) NOT NULL DEFAULT '0',
   sale_until int(11) NOT NULL DEFAULT '0',
+  screenshots longtext,
   security_days int(11) NOT NULL DEFAULT '0',
   seller_id int(11) NOT NULL DEFAULT '0',
   slug varchar(191) NOT NULL DEFAULT '',
@@ -68,6 +76,7 @@ CREATE TABLE expmkt_app (
   state varchar(16) NOT NULL DEFAULT 'draft',
   store varchar(32) NOT NULL DEFAULT '',
   summary varchar(500) NOT NULL DEFAULT '',
+  summary_de varchar(500) NOT NULL DEFAULT '',
   support_channel varchar(255) NOT NULL DEFAULT '',
   support_hours int(11) NOT NULL DEFAULT '0',
   tiers longtext,
@@ -294,6 +303,17 @@ CREATE TABLE expmkt_mail (
   subject varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY ( id ),
   KEY expmkt_mail_state ( state, created )
+) ENGINE=InnoDB;
+
+CREATE TABLE expmkt_vatcheck (
+  checked int(11) NOT NULL DEFAULT '0',
+  created int(11) NOT NULL DEFAULT '0',
+  id int(11) NOT NULL AUTO_INCREMENT,
+  modified int(11) NOT NULL DEFAULT '0',
+  state varchar(16) NOT NULL DEFAULT '',
+  vat_id varchar(32) NOT NULL DEFAULT '',
+  PRIMARY KEY ( id ),
+  UNIQUE KEY expmkt_vatcheck_id ( vat_id )
 ) ENGINE=InnoDB;
 
 CREATE TABLE expmkt_event (

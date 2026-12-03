@@ -19,10 +19,19 @@ German: [ger-de/seller-guide.md](ger-de/seller-guide.md).
   apps are hidden after 30 days; your buyers keep their licenses, updates and guarantees. Store staff may waive the
   partner requirement for a seller by agreement; the dashboard then shows "not required for you" next to the level.
 - **Seller terms.** Fill in your profile in the seller dashboard (`market/seller/profile`): your legal name and address
-  (they go on your invoices), your tax id, an e-mail for sales and refunds, your payout account (a PayPal e-mail or a
-  Stripe connected account `acct_...`), your tax rules per country, and accept the seller agreement. The store verifies
-  the payout account before the first payout, and again after a change. Until the profile is complete the dashboard
-  lists what is missing ("Before you can sell").
+  (they go on your invoices), your country, your tax id, an e-mail for sales and refunds, a support e-mail for your
+  buyers, and accept the seller agreement. Then press **Connect Stripe**: Stripe asks for your bank account and identity
+  on its own page, and your payout account counts as verified as soon as Stripe confirms it (no step of the store).
+  PayPal is possible instead (the store checks the address). Until the profile is complete the dashboard lists what is
+  missing ("Before you can sell").
+- **Tax rules are made for you** from your country: your domestic VAT for buyers of your country, the reverse charge
+  for businesses elsewhere in the EU (their VAT id is checked in VIES at checkout), the VAT of the buyer's country for
+  consumers in the EU (one-stop shop), no tax elsewhere. Change them only if your tax adviser tells you so (the JSON
+  behind "Tax rules" on the profile; see MONEY.md in the extension).
+- **An invite from the store.** When the store prepared a seller profile for you (an app listed in your name), it sends
+  you an invite link: open it, create an account or sign in, and the profile is yours. The link works once and for 14
+  days. If the store backs your sales meanwhile, your app stays on sale while you complete the profile; your sales are
+  kept for you and paid out once Stripe is connected.
 
 ## 2. Listing an app
 
@@ -97,7 +106,7 @@ Stripe, with 10 % held back for 30 days after the month. Details: [MONEY.md](MON
 | Payouts | per month: gross, fees, commission, refunds, net, held back, released, payable, state, the commission invoice |
 | Refunds | refund requests to answer within 3 days |
 | Reviews | verified-buyer and community reviews, and your replies |
-| Profile | legal name, address, tax id, payout account, tax rules, the seller agreement |
+| Profile | legal name, address and country, tax id, sales and support e-mail, the seller agreement, Connect Stripe, the tax rules made from your country |
 
 ## 8. The registry's seller side
 
